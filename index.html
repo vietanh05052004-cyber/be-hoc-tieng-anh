@@ -535,16 +535,25 @@ $('#vvi').onchange=e=>{S.vvoice=e.target.value;save();say([['vi','Chào con, th�
 $$('.vmode').forEach(el=>{el.value=S.mode;el.onchange=e=>{S.mode=e.target.value;$$('.vmode').forEach(o=>o.value=S.mode);save();say(HELLO())}});
 
 // nghe giọng con: dictation của Claude, rồi tới nhận giọng của trình duyệt, không có thì tự chấm
-let DICT=null,SAMPLE=null,IMG=false,cur=null,srBroken=false;
+let DICT=null,SAMPLE=null,IMG=false,cur=null,srBroken=false,REC=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const micOK=()=>!!DICT||(!!SR&&!srBroken);
 function listen(lang){return new Promise((res,rej)=>{
  if(DICT){cur=res;DICT.start().catch(e=>{cur=null;if(e&&e.code==='not_granted')DICT=null;rej(e)});setTimeout(()=>{if(cur===res)DICT.stop().catch(()=>{})},8000);return}
- if(SR&&!srBroken){const r=new SR();r.lang=lang||'en-US';r.maxAlternatives=5;r.interimResults=false;let got=false;
-  r.onresult=e=>{got=true;res([...e.results[0]].map(a=>a.transcript))};
-  r.onerror=e=>{if(got)return;got=true;if(/no-speech|aborted|network/.test(e.error))return res([]);if(/not-allowed|service-not-allowed|audio-capture/.test(e.error))srBroken=true;rej(e)};
-  r.onend=()=>{if(!got){got=true;res([])}};
-  try{r.start()}catch(e){srBroken=true;rej(e)}return}
+ if(SR&&!srBroken){
+  // tắt giọng thầy trước để mic không thu nhầm, giữ cả kết quả tạm phòng khi trình duyệt dừng mà chưa trả kết quả cuối
+  hush();if(REC)try{REC.abort()}catch(e){}
+  const r=REC=new SR();r.lang=lang||'en-US';r.maxAlternatives=5;r.interimResults=true;r.continuous=!MOBILE;
+  let fin=[],intr='',done=false,quiet=0,max=0;
+  const end=()=>{if(done)return;done=true;clearTimeout(quiet);clearTimeout(max);try{r.abort()}catch(e){}if(REC===r)REC=null;
+   const f=fin.filter(Boolean),alts=[];for(let k=0;k<5;k++){const t=f.map(x=>x[k]||x[0]).join(' ').trim();if(t&&!alts.includes(t))alts.push(t)}
+   if(intr.trim()&&!alts.includes(intr.trim()))alts.push(intr.trim());res(alts)};
+  const stop=()=>{try{r.stop()}catch(e){}setTimeout(end,1200)};
+  r.onresult=e=>{intr='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin[i]=[...x].map(a=>a.transcript);else intr+=x[0].transcript}
+   clearTimeout(quiet);quiet=setTimeout(stop,intr?1600:1200)};
+  r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)&&!fin.length&&!intr){done=true;srBroken=true;return rej(e)}end()};
+  r.onend=end;max=setTimeout(stop,9000);
+  setTimeout(()=>{try{r.start()}catch(e){done=true;rej(e)}},300);return}
  rej({code:'none'})})}
 
 const NUM={'1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine','10':'ten'};
@@ -552,21 +561,32 @@ const norm=s=>String(s).toLowerCase().replace(/[’‘]/g,"'").replace(/\b(10|[1
 function dmat(A,B,eq){const D=[];for(let i=0;i<=A.length;i++){D[i]=[i];for(let j=1;j<=B.length;j++)D[i][j]=i?Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(eq(A[i-1],B[j-1])?0:1)):j}return D}
 const ceq=(a,b)=>a.toLowerCase()===b.toLowerCase();
 const lev=(a,b)=>dmat([...a],[...b],ceq)[a.length][b.length];
-function close(said,target){const t=norm(target),s=norm(said);if(!s||!t)return false;if(s===t||(' '+s+' ').includes(' '+t+' '))return true;return lev(s,t)<=Math.max(1,Math.floor(t.length/4))}
+// khoá âm: gộp các chữ máy hay nghe lẫn (b/p, d/t, c/k/g, f/v, s/z), nguyên âm chia 2 nhóm, để "pig"="big", "two"="to", "sheep"="ship"
+const HOMO={ate:'eight',to:'two',too:'two',for:'four',won:'one',i:'eye',be:'bee',b:'bee',see:'sea',c:'sea',t:'tea',p:'pea',u:'you',y:'why',r:'are',o:'oh',write:'right',our:'hour',son:'sun',meat:'meet',pear:'pair',flour:'flower',knight:'night',blew:'blue',read:'red',there:'their',dear:'deer',hare:'hair',tale:'tail',buy:'bye',by:'bye',no:'know'};
+function PH(w){w=w.toLowerCase().replace(/[^a-z]/g,'');if(!w)return '';if(w.length>3)w=w.replace(/e$/,'');
+ w=w.replace(/^(kn|wr)/,m=>m[1]).replace(/ph/g,'f').replace(/ck|q/g,'k').replace(/tch|sh|ch/g,'s').replace(/th/g,'t').replace(/gh/g,'').replace(/wh/g,'w').replace(/x/g,'ks').replace(/c(?=[eiy])/g,'s')
+  .replace(/[cg]/g,'k').replace(/b/g,'p').replace(/d/g,'t').replace(/v/g,'f').replace(/z/g,'s').replace(/[hw]/g,'');
+ return w.replace(/[eiy]+/g,'e').replace(/[aou]+/g,'a').replace(/(.)\1+/g,'$1')}
+function wclose(s,t){if(!s||!t)return false;if(s===t||(HOMO[s]||s)===(HOMO[t]||t))return true;const a=PH(s),b=PH(t);if(a&&a===b)return true;
+ return lev(s,t)<=(t.length>=8?2:t.length>=5?1:0)||(b.length>=5&&lev(a,b)<=1)}
+function close(said,target){const t=norm(target),s=norm(said);if(!s||!t)return false;if(s===t||(' '+s+' ').includes(' '+t+' '))return true;
+ if(wclose(s.replace(/ /g,''),t.replace(/ /g,'')))return true;
+ const tw=t.split(' '),sw=s.split(' ');if(tw.length===1)return sw.some(w=>wclose(w,t));
+ return tw.filter(w=>sw.some(x=>wclose(x,w))).length/tw.length>=.75}
 function diffOps(a,b){const A=[...a],B=[...b],D=dmat(A,B,ceq),out=[];let i=A.length,j=B.length;
  while(i>0||j>0){if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(ceq(A[i-1],B[j-1])?0:1)){out.push(ceq(A[i-1],B[j-1])?['ok',A[i-1]]:['sub',A[i-1],B[j-1]]);i--;j--}else if(i>0&&D[i][j]===D[i-1][j]+1){out.push(['del',A[i-1]]);i--}else{out.push(['ins',B[j-1]]);j--}}
  return out.reverse()}
 const ch=c=>c===' '?'·':esc(c);
 const diffHTML=(a,b)=>diffOps(a,b).map(([k,x,y])=>k==='ok'?esc(x):k==='sub'?`<s class="del">${ch(x)}</s><b class="ins">${ch(y)}</b>`:k==='del'?`<s class="del">${ch(x)}</s>`:`<b class="ins">${ch(x)}</b>`).join('');
 function diffNotes(a,b){const n=diffOps(a,b).filter(o=>o[0]!=='ok').slice(0,4).map(([k,x,y])=>k==='sub'?`Chữ “${x}” phải là “${y}”.`:k==='del'?`Thừa chữ “${x===' '?'dấu cách':x}”.`:`Thiếu chữ “${x===' '?'dấu cách':x}”.`);return n.length?`<ul class="tips">${n.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:''}
-const wordMarks=(said,target)=>{const h=new Set(norm(said).split(' '));return target.split(/\s+/).map(w=>{const n=norm(w);return `<span class="${!n||h.has(n)?'okw':'badw'}">${esc(w)}</span>`}).join(' ')};
+const wordMarks=(said,target)=>{const h=norm(said).split(' ');return target.split(/\s+/).map(w=>{const n=norm(w);return `<span class="${!n||h.some(x=>wclose(x,n))?'okw':'badw'}">${esc(w)}</span>`}).join(' ')};
 
 // con bấm 🎤: nghe, so với mẫu, chỉ cách sửa
 function tryMic(btn,fb,target,ipa,cb){
  if(!micOK()){fb.className='fb bad';fb.innerHTML=`Máy này chưa nghe được giọng con. Con nghe thầy đọc rồi nói theo 3 lần nhé.${ipa?tipsHTML(ipa):''}`;say([T('Con nghe thầy đọc rồi nói theo ba lần nhé.','Listen to me, then say it three times.'),['en',target]]);return}
  const old=btn.innerHTML;btn.innerHTML='🎙️ Đang nghe';btn.classList.add('rec');fb.className='fb';fb.textContent='Thầy đang nghe, con nói đi!';
  listen('en-US').then(alts=>{
-  if(!alts.length){fb.textContent='Thầy chưa nghe rõ, con bấm 🎤 nói lại to hơn nhé.';return}
+  if(!alts.length){fb.textContent='Thầy chưa nghe rõ. Con bấm 🎤, đợi chữ “Đang nghe” rồi nói to, rõ, để máy gần miệng nhé.';sfx('bad');return}
   const ok=alts.some(a=>close(a,target)),said=alts.find(a=>close(a,target))||alts[0];
   fb.className='fb '+(ok?'ok':'bad shake');sfx(ok?'ok':'bad');if(ok)boom(8);
   fb.innerHTML=`${ok?'🎉 <b>Đúng rồi!</b>':'🤔 <b>Gần đúng rồi, thử lại nhé!</b>'} Thầy nghe con nói: “${esc(said)}”`+(/\s/.test(target.trim())?`<p>${wordMarks(said,target)}</p>`:'')+(ok?'':(ipa?tipsHTML(ipa):'<p>Từ màu đỏ con đọc lại chậm, rõ từng âm nhé.</p>'));
