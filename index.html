@@ -188,6 +188,7 @@ legend{font-weight:800;margin-bottom:6px}
 .tr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
 .pane{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:200px}
 .pane textarea{border:0;padding:4px;flex:1;min-height:130px}.phead{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.bar{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);transition:width .3s}
 .tw{cursor:pointer;border-bottom:2px dotted var(--line)}.tw:hover{background:var(--soft)}
 @media(max-width:700px){.tr2{grid-template-columns:1fr}.pane{min-height:150px}}
 .big3{font-size:clamp(20px,3vw,26px);font-weight:800}
@@ -362,7 +363,7 @@ legend{font-weight:800;margin-bottom:6px}
 
 <section class="band" id="t-dich" hidden><div class="wrap">
  <h2>Dịch và sửa lỗi</h2>
- <p class="mute">Gõ, nói hoặc chụp ảnh chữ tiếng Việt hay tiếng Anh. Thầy dịch tự nhiên bằng AI Claude, sửa lỗi sai và chỉ cách đọc cho đúng.</p>
+ <p class="mute">Gõ, nói hoặc chụp ảnh chữ tiếng Việt hay tiếng Anh. Thầy dịch bằng bộ dịch AI riêng của app, sửa lỗi sai và chỉ cách đọc cho đúng.</p>
  <p class="status" id="aist">Đang kiểm tra AI…</p>
  <div class="tr2">
   <div class="pane">
@@ -370,7 +371,7 @@ legend{font-weight:800;margin-bottom:6px}
    <textarea id="src" rows="5" maxlength="2000" placeholder="Ví dụ: I has a dog. Hoặc: Con mèo của em màu trắng."></textarea>
    <div class="phead"><span class="mute" id="tcount">0/2000</span><button class="ghost" id="tclear" type="button" aria-label="Xóa chữ">✕ Xóa</button></div>
   </div>
-  <div class="pane" id="tres" aria-live="polite"><p class="mute">Bản dịch hiện ở đây.</p></div>
+  <div class="pane" id="tres" aria-live="polite"></div>
  </div>
  <div class="row">
   <button class="soft" id="tmic" type="button">🎤 Nói</button>
@@ -414,7 +415,7 @@ legend{font-weight:800;margin-bottom:6px}
  </div>
  <div>
   <h3>Nói và dịch bằng AI</h3>
-  <p>Nút 🎤 chấm phát âm chạy ở bản trang web riêng trên Chrome, Edge, Safari (máy hỏi dùng micro thì bấm Cho phép; iPhone cần bật Đọc chính tả). Mục Dịch dịch bằng AI Claude khi mở bằng link Claude; bản trang web riêng chỉ sửa ngữ pháp, tra từ đã học và đọc chữ trong ảnh. Thiếu phần nào thì trang tự chuyển sang tự chấm và từ điển có sẵn.</p>
+  <p>Nút 🎤 chấm phát âm chạy ở bản trang web riêng trên Chrome, Edge, Safari (máy hỏi dùng micro thì bấm Cho phép; iPhone cần bật Đọc chính tả). Mục Dịch dùng bộ dịch AI riêng chạy ngay trong máy (lần đầu tải khoảng 110 MB mỗi chiều). Thiếu phần nào thì trang tự chuyển sang tự chấm và từ điển có sẵn.</p>
   <p>Tiến độ, sao, sticker lưu ngay trên máy của em.</p>
  </div>
 </div></footer>
@@ -920,10 +921,22 @@ function aiHTML(r,src){
  ${en?`<div class="blk"><h3>Luyện đọc câu tiếng Anh</h3><p class="big3">${esc(en)}</p><div class="row"><button class="soft" data-say="${esc(en)}">🔊 Nghe</button><button class="soft" data-say="${esc(en)}" data-slow="1">🐢 Chậm</button><button data-readback="${esc(en)}">🎤 Con đọc theo</button></div><div class="fb"></div></div>`:''}
  ${words.length?`<div class="blk"><h3>Cách đọc từng từ</h3>${words.map(w=>wrow(w.en,w.ipa,w.vi,w.tip)).join('')}</div>`:''}`;
 }
-function updAI(){$('#aist').textContent=SAMPLE?'✨ AI Claude đang bật: gõ tới đâu dịch tới đó, sửa lỗi'+(IMG?', đọc được ảnh chụp.':'.'):'📘 Bản này chưa có AI: thầy sửa ngữ pháp tiếng Anh, tra từ đã học và đọc chữ trong ảnh. Dịch cả câu cần AI Claude ở link Claude của app.'}
+function updAI(){$('#aist').textContent='🧠 Bộ dịch AI riêng của app chạy ngay trong máy, không cần tài khoản. Thầy dịch, sửa ngữ pháp tiếng Anh và đọc chữ trong ảnh.'}
 updAI();
-const ART='https://claude.ai/artifact/9Lw9F5dFerVG6zXiN2X7Sf';
-const noAI=()=>`<p>Dịch cả câu cần AI Claude.</p><a class="btn" href="${ART}" target="_blank" rel="noopener">✨ Mở bản có AI Claude để dịch</a>`;
+// bộ dịch AI riêng của app: mô hình OPUS-MT (mã nguồn mở) chạy ngay trong máy, trong luồng nền để không đứng màn hình
+const MTCODE=`import {pipeline,env} from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+env.allowLocalModels=false;const P={};
+onmessage=async e=>{const {id,dir,text}=e.data,F={};
+ try{const t=await (P[dir]=P[dir]||pipeline('translation','Xenova/opus-mt-'+(dir==='vi'?'vi-en':'en-vi'),{dtype:'q8',progress_callback:x=>{if(x.status==='progress'&&x.total){F[x.file]=[x.loaded,x.total];let a=0,b=0;for(const k in F){a+=F[k][0];b+=F[k][1]}postMessage({id,prog:Math.round(a*100/b)})}}}));
+  const out=[];for(const para of text.split(/\\n/)){const tr=[];for(const s of para.split(/(?<=[.!?…])\\s+/).filter(Boolean)){const r=await t(s,{max_new_tokens:300});tr.push(r[0].translation_text)}out.push(tr.join(' '))}
+  postMessage({id,text:out.join('\\n')})}catch(err){P[dir]=null;postMessage({id,err:String(err&&err.message||err)})}}`;
+let MTW=null,MTN=0;const MTCB={},MTREADY=new Set();
+function mt(dir,text,onp){
+ if(!MTW){MTW=new Worker(URL.createObjectURL(new Blob([MTCODE],{type:'text/javascript'})),{type:'module'});
+  MTW.onmessage=e=>{const d=e.data,c=MTCB[d.id];if(!c)return;if(d.prog!=null)return c.p&&c.p(d.prog);delete MTCB[d.id];if(d.err)c.j(new Error(d.err));else{MTREADY.add(c.dir);c.r(d.text)}};
+  MTW.onerror=()=>{for(const k in MTCB){MTCB[k].j(new Error('worker'));delete MTCB[k]}MTW=null}}
+ return new Promise((r,j)=>{const id=++MTN;MTCB[id]={r,j,p:onp,dir};MTW.postMessage({id,dir,text})})}
+const MTFAIL='<p>Máy này chưa chạy được bộ dịch. Con mở bằng Chrome, Edge hoặc Safari bản mới, có mạng ở lần đầu nhé.</p>';
 const resHTML=r=>{const tr=String(r.translation||''),toEn=r.from!=='en';
  return `<p class="big3">${toEn?tr.split(/(\s+)/).map(p=>/[a-z]/i.test(p)?`<span class="tw" data-w="${esc(p.replace(/[^a-z']/gi,''))}">${esc(p)}</span>`:esc(p)).join(''):esc(tr)}</p>
  ${Array.isArray(r.alts)&&r.alts.filter(Boolean).length?`<p class="mute">Cách nói khác: ${r.alts.filter(Boolean).map(esc).join(' · ')}</p>`:''}
@@ -934,28 +947,34 @@ async function run(auto){
  if(!txt&&!PHOTO){if(!auto)toast('Con gõ, nói hoặc chụp ảnh trước nhé');return}
  res.innerHTML='<p class="mute">Thầy đang dịch…</p>';if(!auto){out.innerHTML='';$('#go').disabled=true}
  try{
-  if(!SAMPLE||(PHOTO&&!IMG)){let t=txt;LASTR=null;
-   try{if(PHOTO){res.innerHTML='<p class="mute">Thầy đang đọc chữ trong ảnh (lần đầu tải bộ đọc chữ hơi lâu)…</p>';t=await ocr(PHOTO);if(!t)throw 0;if(!isVi(t))t=t.replace(/\S*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]\S*\s*/gi,'');$('#src').value=t;updCount()}}catch(_){}
-   const g=t&&!PHOTO&&!isVi(t)?await grammar(t).catch(()=>null):null;if(id!==TRID)return;
-   res.innerHTML=noAI();out.innerHTML=(g?aiHTML({from:'en',english:g.fixed,errors:g.errs,praise:g.errs.length?'':'Câu tiếng Anh của con viết đúng rồi, giỏi lắm!'},t):'')+offline(t,g);return}
-  const dd=$('#tdir');if(txt&&!PHOTO&&dd.value!=='auto')dd.value=isVi(txt)?'vi':'en'; // chọn nhầm chiều thì tự sửa theo chữ con gõ
-  const img=PHOTO&&IMG?await shrink(PHOTO):null;const r=await SAMPLE.json(PROMPT(txt,!!img,$('#tdir').value),img?{images:[img]}:{});if(id!==TRID)return;
-  LASTR=r||{};if(PHOTO&&LASTR.source){$('#src').value=LASTR.source;updCount()}
-  res.innerHTML=resHTML(LASTR);out.innerHTML=aiHTML(LASTR,txt);if(!auto&&LASTR.praise)say([T(LASTR.praise)])}
- catch(e){if(id!==TRID)return;if(e&&e.code==='not_granted'){SAMPLE=null;updAI()}
-  res.innerHTML=e&&e.code==='rate_limited'?'<div class="fb bad">Thầy đang bận, con đợi một lát rồi bấm Dịch lại nhé.</div>':noAI();out.innerHTML=offline(txt)}
+  let t=txt;
+  if(PHOTO){res.innerHTML='<p class="mute">Thầy đang đọc chữ trong ảnh (lần đầu tải bộ đọc chữ hơi lâu)…</p>';t=await ocr(PHOTO);if(!t)throw new Error('ocr');if(!isVi(t))t=t.replace(/\S*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]\S*\s*/gi,'');$('#src').value=t;updCount()}
+  const dd=$('#tdir');if(t&&!PHOTO&&dd.value!=='auto')dd.value=isVi(t)?'vi':'en'; // chọn nhầm chiều thì tự sửa theo chữ con gõ
+  const vi=dd.value==='auto'?isVi(t):dd.value==='vi',g=!vi&&!PHOTO?await grammar(t).catch(()=>null):null;if(id!==TRID)return;
+  const src=g?g.fixed:t,dir=vi?'vi':'en';
+  const tr=await mt(dir,src,pc=>{if(id===TRID)res.innerHTML=`<p class="mute">${pc<100?`Đang mở bộ dịch ${dir==='vi'?'Việt → Anh':'Anh → Việt'} (lần đầu tải khoảng 110 MB, lần sau chỉ mở lại): ${pc}%`:'Bộ dịch đang khởi động, con chờ vài giây nhé…'}</p><div class="bar"><i style="width:${pc}%"></i></div>`});
+  S.mt=Object.assign(S.mt||{},{[dir]:1});save();if(id!==TRID)return;
+  const en=vi?tr:src,ws=' '+norm(en)+' ';
+  LASTR={source:t,from:dir,translation:tr,english:en,errors:g?g.errs:[],words:ALL.filter(x=>ws.includes(' '+norm(x.w)+' ')).slice(0,10).map(x=>({en:x.w,ipa:x.ipa,vi:x.vi,tip:tipsFor(x.ipa).map(z=>z.n).join(', ')})),praise:g&&!g.errs.length?'Câu tiếng Anh của con viết đúng rồi, giỏi lắm!':''};
+  res.innerHTML=resHTML(LASTR);out.innerHTML=aiHTML(LASTR,t);if(!auto&&LASTR.praise)say([T(LASTR.praise)])}
+ catch(e){if(id!==TRID)return;
+  // bộ dịch trong máy không chạy (trình duyệt cũ, bị chặn): dùng AI Claude nếu đang mở bằng link Claude
+  if(SAMPLE&&!auto)try{const img=PHOTO&&IMG?await shrink(PHOTO):null;const r=await SAMPLE.json(PROMPT(txt,!!img,$('#tdir').value),img?{images:[img]}:{});if(id!==TRID)return;
+   LASTR=r||{};res.innerHTML=resHTML(LASTR);out.innerHTML=aiHTML(LASTR,txt);return}catch(_){}
+  res.innerHTML=MTFAIL;out.innerHTML=offline(txt)}
  finally{if(id===TRID)$('#go').disabled=false}
 }
+const TRHINT='<p class="mute">Bản dịch hiện ở đây. Lần đầu bấm 🌐 Dịch, máy tải bộ dịch khoảng 110 MB (chỉ một lần), sau đó gõ tới đâu dịch tới đó.</p>';$('#tres').innerHTML=TRHINT;
 const updCount=()=>{$('#tcount').textContent=$('#src').value.length+'/2000'};
 $('#go').onclick=()=>run(false);
 // gõ tới đâu dịch tới đó (chỉ khi có AI), đợi con ngừng gõ 1,5 giây
-$('#src').addEventListener('input',()=>{updCount();clearTimeout(TTM);if(SAMPLE&&!PHOTO&&$('#src').value.trim().length>1)TTM=setTimeout(()=>run(true),1500)});
-$('#tdir').onchange=()=>{if(SAMPLE&&$('#src').value.trim())run(true)};
-$('#tswap').onclick=()=>{const d=$('#tdir');if(LASTR&&LASTR.translation){$('#src').value=LASTR.translation;d.value=LASTR.from==='en'?'vi':'en'}else d.value=d.value==='vi'?'en':'vi';updCount();if(SAMPLE&&$('#src').value.trim())run(true)};
-$('#tclear').onclick=()=>{TRID++;clearTimeout(TTM);$('#src').value='';LASTR=null;updCount();$('#tres').innerHTML='<p class="mute">Bản dịch hiện ở đây.</p>';$('#out').innerHTML='';$('#src').focus()};
+$('#src').addEventListener('input',()=>{updCount();clearTimeout(TTM);if(MTREADY.size&&!PHOTO&&$('#src').value.trim().length>1)TTM=setTimeout(()=>run(true),1500)});
+$('#tdir').onchange=()=>{if(MTREADY.size&&$('#src').value.trim())run(true)};
+$('#tswap').onclick=()=>{const d=$('#tdir');if(LASTR&&LASTR.translation){$('#src').value=LASTR.translation;d.value=LASTR.from==='en'?'vi':'en'}else d.value=d.value==='vi'?'en':'vi';updCount();if(MTREADY.size&&$('#src').value.trim())run(true)};
+$('#tclear').onclick=()=>{TRID++;clearTimeout(TTM);$('#src').value='';LASTR=null;updCount();$('#tres').innerHTML=TRHINT;$('#out').innerHTML='';$('#src').focus()};
 $('#tres').addEventListener('click',e=>{const t=e.target.closest('.tw');
  if(t){const w=t.dataset.w.toLowerCase();if(!w)return;speak(w);const k=((LASTR&&LASTR.words)||[]).find(x=>String(x.en).toLowerCase()===w),a=ALL.find(x=>norm(x.w)===w);
-  if(k||a)toast(`${w} ${(k||a).ipa||''}: ${(k||a).vi}`);return}
+  if(k||a)toast(`${w} ${(k||a).ipa||''}: ${(k||a).vi}`);else if(MTREADY.has('en'))mt('en',w).then(v=>toast(`${w}: ${v}`)).catch(()=>{});return}
  if(e.target.id==='tcopy'&&LASTR){const tx=String(LASTR.translation||'');(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('Đã chép bản dịch'),()=>toast('Máy chưa cho chép, con bôi đen chữ để chép nhé'))}});
 async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k|0;c.height=b.height*k|0;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.85))}catch(e){return f}}
 $('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;PHOTO=f;const im=$('#prev');im.src=URL.createObjectURL(f);im.hidden=false;$('#pclear').hidden=false};
@@ -1044,7 +1063,9 @@ var PLAN_OK=true;
 
 // ---------- ĐIỀU HƯỚNG ----------
 const TABS=['thay','hoc','bai','phat-am','dich','ngu-phap'];
-function show(t){for(const x of TABS)$('#t-'+x).hidden=x!==t;$$('.tabs a').forEach(a=>a.dataset.tab===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+// đã dùng bộ dịch thì vào mục Dịch là khởi động sẵn trong nền
+const warmMT=()=>{for(const d of Object.keys(S.mt||{}))if(!MTREADY.has(d))mt(d,'Hi.').catch(()=>{})};
+function show(t){if(t==='dich')setTimeout(warmMT,300);for(const x of TABS)$('#t-'+x).hidden=x!==t;$$('.tabs a').forEach(a=>a.dataset.tab===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('bai-')){show('bai');openCode(h)}else show(TABS.includes(h)?h:'thay')}
 addEventListener('hashchange',()=>{route();if(innerWidth<=700)scrollTo(0,$('main').offsetTop-8)});
 
