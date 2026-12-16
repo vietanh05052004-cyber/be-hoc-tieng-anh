@@ -185,6 +185,11 @@ legend{font-weight:800;margin-bottom:6px}
 .tipg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:14px}
 /* translate */
 .blk{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px 16px;margin:12px 0}
+.tr2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}
+.pane{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-height:200px}
+.pane textarea{border:0;padding:4px;flex:1;min-height:130px}.phead{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.tw{cursor:pointer;border-bottom:2px dotted var(--line)}.tw:hover{background:var(--soft)}
+@media(max-width:700px){.tr2{grid-template-columns:1fr}.pane{min-height:150px}}
 .big3{font-size:clamp(20px,3vw,26px);font-weight:800}
 .wrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:2px dashed var(--line)}
 .wrow button{flex:none}
@@ -357,9 +362,16 @@ legend{font-weight:800;margin-bottom:6px}
 
 <section class="band" id="t-dich" hidden><div class="wrap">
  <h2>Dịch và sửa lỗi</h2>
- <p class="mute">Gõ, nói hoặc chụp ảnh chữ tiếng Việt hay tiếng Anh. Thầy dịch, sửa lỗi sai và chỉ cách đọc cho đúng.</p>
+ <p class="mute">Gõ, nói hoặc chụp ảnh chữ tiếng Việt hay tiếng Anh. Thầy dịch tự nhiên bằng AI Claude, sửa lỗi sai và chỉ cách đọc cho đúng.</p>
  <p class="status" id="aist">Đang kiểm tra AI…</p>
- <textarea id="src" rows="4" placeholder="Ví dụ: I has a dog. Hoặc: Con mèo của em màu trắng."></textarea>
+ <div class="tr2">
+  <div class="pane">
+   <div class="phead"><select id="tdir" aria-label="Chiều dịch"><option value="auto">Tự nhận ngôn ngữ</option><option value="vi">Việt → Anh</option><option value="en">Anh → Việt</option></select><button class="soft" id="tswap" type="button" aria-label="Đổi chiều dịch">⇄</button></div>
+   <textarea id="src" rows="5" maxlength="2000" placeholder="Ví dụ: I has a dog. Hoặc: Con mèo của em màu trắng."></textarea>
+   <div class="phead"><span class="mute" id="tcount">0/2000</span><button class="ghost" id="tclear" type="button" aria-label="Xóa chữ">✕ Xóa</button></div>
+  </div>
+  <div class="pane" id="tres" aria-live="polite"><p class="mute">Bản dịch hiện ở đây.</p></div>
+ </div>
  <div class="row">
   <button class="soft" id="tmic" type="button">🎤 Nói</button>
   <select id="tlang" aria-label="Ngôn ngữ khi nói"><option value="vi-VN">Nói tiếng Việt</option><option value="en-US">Nói tiếng Anh</option></select>
@@ -402,7 +414,7 @@ legend{font-weight:800;margin-bottom:6px}
  </div>
  <div>
   <h3>Nói và dịch bằng AI</h3>
-  <p>Nút 🎤 chấm phát âm chạy ở bản trang web riêng trên Chrome, Edge, Safari (máy hỏi dùng micro thì bấm Cho phép; iPhone cần bật Đọc chính tả). Mục Dịch dùng Google Dịch, từ điển và đọc chữ trong ảnh ngay trên máy; mở bằng link Claude thì có thêm AI dịch hay hơn. Thiếu phần nào thì trang tự chuyển sang tự chấm và từ điển có sẵn.</p>
+  <p>Nút 🎤 chấm phát âm chạy ở bản trang web riêng trên Chrome, Edge, Safari (máy hỏi dùng micro thì bấm Cho phép; iPhone cần bật Đọc chính tả). Mục Dịch dịch bằng AI Claude khi mở bằng link Claude; bản trang web riêng chỉ sửa ngữ pháp, tra từ đã học và đọc chữ trong ảnh. Thiếu phần nào thì trang tự chuyển sang tự chấm và từ điển có sẵn.</p>
   <p>Tiến độ, sao, sticker lưu ngay trên máy của em.</p>
  </div>
 </div></footer>
@@ -854,8 +866,6 @@ let PHOTO=null;
 const FUNC='i you he she it we they me him her us them my your his its our their a an the this that these those is am are was were be have has had do does did can will not no yes and or but to in on at of for with from by up down what where who how why when which there here like love want go see look please thank thanks hello hi bye very big small good bad old new name years year mom dad nice meet help fine ok okay i\'m it\'s what\'s don\'t can\'t let\'s too also all some many much one more every day today'.split(' ');
 const KNOWN=new Set([...FUNC,...ALL.flatMap(x=>norm(x.w).split(' ')),...ALL.flatMap(x=>norm(x.s).split(' '))]);
 const VI_RE=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
-const GT=(q,tl,sl='auto',bd)=>fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&hl=vi&dt=t${bd?'&dt=bd':''}&dj=1`,{method:'POST',body:new URLSearchParams({q})}).then(r=>r.ok?r.json():Promise.reject(r.status));
-const gtx=d=>(d.sentences||[]).map(x=>x.trans||'').join('').trim();
 // lỗi hay gặp của LanguageTool → lời giải thích cho trẻ + cấu trúc ngữ pháp liên quan
 const LTV=[[/HE_VERB_AGR|3SG|SINGULAR_VERB|AGREEMENT|SVA|PRP_VBZ/,'Sau he, she, it hoặc một người, một vật thì động từ thêm s hoặc es: she goes, he has.','hien-tai-don'],
  [/BASE_FORM|NON3PRS|MD_BASEFORM|DID_BASEFORM|TO_NON_BASE|CAN_/,'Sau I, you, we, they, và sau can, do, did, to thì động từ để nguyên, không thêm s.','do-does'],
@@ -872,14 +882,9 @@ async function grammar(txt){
  const ms=(d.matches||[]).filter(m=>m.replacements&&m.replacements.length);
  const errs=ms.map(m=>{const id=m.rule.id,c=m.rule.category.id,hit=LTV.find(([re])=>re.test(id));
   return {wrong:txt.substr(m.offset,m.length),right:m.replacements[0].value,why:hit?hit[1]:c==='PUNCTUATION'?'Lỗi dấu câu.':c==='CASING'?'Lỗi viết hoa.':c==='TYPOS'?'Từ này viết sai chính tả.':'',msg:m.message,g:hit?hit[2]:''}});
- const need=errs.filter(e=>!e.why);
- if(need.length)try{const v=gtx(await GT(need.map(e=>e.msg).join('\n'),'vi','en')).split('\n');need.forEach((e,i)=>e.why=v[i]||e.msg)}catch(_){need.forEach(e=>e.why=e.msg)}
+ errs.forEach(e=>e.why=e.why||'Chỗ này chưa đúng, con sửa theo gợi ý nhé.');
  let fixed=txt;for(const m of [...ms].sort((a,b)=>b.offset-a.offset))fixed=fixed.slice(0,m.offset)+m.replacements[0].value+fixed.slice(m.offset+m.length);
  return {errs,fixed}}
-const IPA=w=>fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w)).then(r=>r.ok?r.json():[]).then(d=>{const p=d[0]||{};return p.phonetic||((p.phonetics||[]).find(x=>x.text)||{}).text||''}).catch(()=>'');
-async function lookup(w){const k=ALL.find(x=>norm(x.w)===w),[d,ipa]=await Promise.all([GT(w,'vi','en',1).catch(()=>({})),k?k.ipa:IPA(w)]);
- const pos=k?'':(d.dict||[]).slice(0,2).map(p=>p.pos+': '+(p.entry||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,3).map(e=>e.word).join(', ')).join(' · ');
- return {en:w,ipa,vi:k?k.vi:gtx(d),tip:[pos,tipsFor(ipa).map(t=>t.n).join(', ')].filter(Boolean).join(' · ')}}
 let TESS=null;
 const ocr=async f=>{TESS=TESS||new Promise((r,j)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';x.onload=r;x.onerror=j;document.head.appendChild(x)});await TESS;
  const {data}=await Tesseract.recognize(f,'eng+vie');
@@ -887,62 +892,76 @@ const ocr=async f=>{TESS=TESS||new Promise((r,j)=>{const x=document.createElemen
  return (data.paragraphs||[]).map(p=>p.lines.map(l=>l.words.filter(w=>w.confidence>=60).map(w=>w.text).join(' ')).join(' ')).filter(x=>x.split(' ').length>1||/\w{3}/.test(x)).join('\n\n').replace(/(^|\s)\|(?=\s|$)/g,'$1I').replace(/- /g,'').trim()||data.text.trim()};
 // tiếng Việt khi hơn 1/5 số từ có dấu
 const isVi=t=>{const w=t.split(/\s+/).filter(Boolean);return w.filter(x=>VI_RE.test(x)).length>w.length/5};
-// không có AI: Google Dịch + từ điển + LanguageTool, cùng khuôn kết quả với AI
-async function online(txt){
- const vi=isVi(txt),g=!vi&&!PHOTO?await grammar(txt).catch(()=>null):null; // sửa trước rồi dịch câu đúng
- let d=await GT(g?g.fixed:txt,vi?'en':'vi');if(d.src===(vi?'en':'vi'))d=await GT(txt,vi?'vi':'en');const from=d.src==='en'?'en':'vi',tr=gtx(d),en=from==='en'?(g?g.fixed:txt):tr;
- const words=await Promise.all([...new Set(norm(en).split(' ').filter(w=>w.length>2&&!FUNC.includes(w)))].slice(0,12).map(lookup));
- return {source:txt,from,translation:tr,english:g?g.fixed:en,errors:g?g.errs:[],words,praise:g&&!g.errs.length?'Câu tiếng Anh của con viết đúng rồi, giỏi lắm!':''}}
 const wrow=(en,ipa,vi,tip)=>`<div class="wrow"><button class="soft" data-seq="${seq([['en',en],T('nghĩa là '+vi),T(tip)])}" aria-label="Nghe thầy giảng">🔊</button><div><b>${esc(en)}</b> <span class="ipa">${esc(ipa)}</span>: ${esc(vi)}${tip?`<br><small>${esc(tip)}</small>`:''}</div></div>`;
-function offline(txt){
+function offline(txt,g){
  const vi=VI_RE.test(txt),to=vi?'en':'vi';let rows=[],sug=[];
  if(vi){const low=txt.toLowerCase();rows=ALL.filter(x=>x.vi.toLowerCase().split(/[,()]/).some(p=>{p=p.trim();return p.length>2&&low.includes(p)}))}
  else{const ws=' '+norm(txt)+' ';rows=ALL.filter(x=>ws.includes(' '+norm(x.w)+' '));
   for(const w of new Set(norm(txt).split(' ')))if(w.length>2&&!KNOWN.has(w)&&!KNOWN.has(w.replace(/s$/,''))){let best=null,bd=3;for(const k of KNOWN){const d=lev(w,k);if(d<bd&&k.length>2){bd=d;best=k}}if(best)sug.push([w,best])}}
  return `<div class="blk">
- ${sug.length?`<h3>Có thể con viết sai</h3><ul class="errs">${sug.map(([a,b])=>`<li><span class="dl">${diffHTML(a,b)}</span>: có phải con định viết “<b>${esc(b)}</b>”? <button class="soft" data-say="${esc(b)}" aria-label="Nghe">🔊</button></li>`).join('')}</ul>`:''}
+ ${sug.length&&!g?`<h3>Có thể con viết sai</h3><ul class="errs">${sug.map(([a,b])=>`<li><span class="dl">${diffHTML(a,b)}</span>: có phải con định viết “<b>${esc(b)}</b>”? <button class="soft" data-say="${esc(b)}" aria-label="Nghe">🔊</button></li>`).join('')}</ul>`:''}
  ${rows.length?`<h3>Từ con đã học có trong câu</h3>${rows.map(x=>wrow(x.w,x.ipa,x.vi,tipsFor(x.ipa).map(t=>t.n).join(', '))).join('')}`:'<p>Thầy chưa tìm thấy từ nào trong từ điển của trang.</p>'}
- ${txt?`<div class="row"><a class="btn" href="https://translate.google.com/?sl=auto&tl=${to}&text=${encodeURIComponent(txt)}&op=translate" target="_blank" rel="noopener">Mở Google Dịch</a></div>`:''}
  </div>`;
 }
-const PROMPT=(txt,img)=>`Bạn là thầy giáo tiếng Anh hiền, dạy trẻ em Việt Nam 6–12 tuổi.
+const PROMPT=(txt,img,dir)=>`Bạn là thầy giáo tiếng Anh hiền, dạy trẻ em Việt Nam 6–12 tuổi, đồng thời là người dịch giỏi như Papago.
 Học sinh gửi ${img?'một ảnh (hãy đọc kỹ chữ trong ảnh) kèm ghi chú':'đoạn chữ'}: """${txt||'(không có ghi chú)'}"""
 Việc cần làm:
-1. Nhận biết là tiếng Việt hay tiếng Anh, dịch sang ngôn ngữ còn lại thật chuẩn, tự nhiên, dùng từ hợp với trẻ.
+1. ${dir==='vi'?'Đây là tiếng Việt, dịch sang tiếng Anh.':dir==='en'?'Đây là tiếng Anh, dịch sang tiếng Việt.':'Nhận biết là tiếng Việt hay tiếng Anh, dịch sang ngôn ngữ còn lại.'} Dịch theo ý và ngữ cảnh như người bản xứ nói, không dịch từng chữ; giữ giọng văn, xưng hô tự nhiên hợp với trẻ; câu tiếng Anh do trẻ viết sai thì dịch theo ý trẻ muốn nói. Thêm 1–2 cách nói khác nếu có.
 2. Nếu có câu tiếng Anh do học sinh viết: tìm mọi lỗi chính tả, ngữ pháp, viết hoa, dấu câu và đưa câu đúng.
-3. Chọn tối đa 6 từ tiếng Anh quan trọng, ghi phiên âm IPA giọng Mỹ, nghĩa và mẹo đọc ngắn bằng tiếng Việt (âm cuối, trọng âm, âm khó với người Việt).
+3. Chọn tối đa 10 từ tiếng Anh quan trọng, ghi phiên âm IPA giọng Mỹ, nghĩa và mẹo đọc ngắn bằng tiếng Việt (âm cuối, trọng âm, âm khó với người Việt).
 Chỉ trả về JSON đúng dạng:
-{"source":"chữ gốc (chép lại từ ảnh nếu có)","from":"vi hoặc en","translation":"bản dịch","english":"câu tiếng Anh đúng để luyện đọc","errors":[{"wrong":"","right":"","why":"giải thích 1 câu tiếng Việt dễ hiểu cho trẻ"}],"words":[{"en":"","ipa":"","vi":"","tip":""}],"praise":"1 câu động viên ngắn tiếng Việt"}
+{"source":"chữ gốc (chép lại từ ảnh nếu có)","from":"vi hoặc en","translation":"bản dịch","alts":["cách nói khác"],"english":"câu tiếng Anh đúng để luyện đọc","errors":[{"wrong":"","right":"","why":"giải thích 1 câu tiếng Việt dễ hiểu cho trẻ"}],"words":[{"en":"","ipa":"","vi":"","tip":""}],"praise":"1 câu động viên ngắn tiếng Việt"}
 Không có lỗi thì "errors": [].`;
 function aiHTML(r,src){
  const errs=Array.isArray(r.errors)?r.errors:[],words=Array.isArray(r.words)?r.words:[],en=String(r.english||''),from=r.from==='en'?'en':'vi';
  return `${r.praise?`<div class="fb ok">🦁 ${esc(r.praise)}</div>`:''}
  ${PHOTO&&r.source?`<div class="blk"><h3>Chữ trong ảnh</h3><p>${esc(r.source)}</p></div>`:''}
- <div class="blk"><h3>Bản dịch</h3><p class="big3">${esc(r.translation)}</p><button class="soft" data-say="${esc(r.translation)}" data-lang="${from==='en'?'vi':'en'}">🔊 Nghe</button></div>
  ${from==='en'&&!PHOTO?(errs.length?`<div class="blk"><h3>Sửa lỗi sai</h3><ul class="errs">${errs.map(x=>`<li><s class="del">${esc(x.wrong)}</s> → <b class="ins">${esc(x.right)}</b> <button class="soft" data-seq="${seq([T(x.why),T('Viết đúng là','The right way is'),['en',x.right]])}" aria-label="Nghe thầy giảng">🔊</button><br>${esc(x.why)}${x.g?` <a href="#ngu-phap" data-g="${x.g}">📐 Xem cấu trúc</a>`:''}</li>`).join('')}</ul>${src&&src.length<200&&en?`<p>So sánh: <span class="dl">${diffHTML(src,en)}</span></p>`:''}</div>`:'<div class="fb ok">✅ Câu tiếng Anh của con viết đúng rồi!</div>'):''}
  ${en?`<div class="blk"><h3>Luyện đọc câu tiếng Anh</h3><p class="big3">${esc(en)}</p><div class="row"><button class="soft" data-say="${esc(en)}">🔊 Nghe</button><button class="soft" data-say="${esc(en)}" data-slow="1">🐢 Chậm</button><button data-readback="${esc(en)}">🎤 Con đọc theo</button></div><div class="fb"></div></div>`:''}
  ${words.length?`<div class="blk"><h3>Cách đọc từng từ</h3>${words.map(w=>wrow(w.en,w.ipa,w.vi,w.tip)).join('')}</div>`:''}`;
 }
-function updAI(){$('#aist').textContent=SAMPLE?'✨ AI của Claude đang bật: dịch chuẩn, sửa lỗi'+(IMG?', đọc được ảnh chụp.':'.'):'📘 Dịch bằng Google Dịch, tra từ điển, sửa ngữ pháp bằng LanguageTool, đọc chữ trong ảnh ngay trên máy (cần mạng).'}
+function updAI(){$('#aist').textContent=SAMPLE?'✨ AI Claude đang bật: gõ tới đâu dịch tới đó, sửa lỗi'+(IMG?', đọc được ảnh chụp.':'.'):'📘 Bản này chưa có AI: thầy sửa ngữ pháp tiếng Anh, tra từ đã học và đọc chữ trong ảnh. Dịch cả câu cần AI Claude ở link Claude của app.'}
 updAI();
-$('#go').onclick=async()=>{
- const txt=$('#src').value.trim(),out=$('#out');
- if(!txt&&!PHOTO)return toast('Con gõ, nói hoặc chụp ảnh trước nhé');
- out.innerHTML='<p class="mute">Thầy đang đọc và dịch…</p>';$('#go').disabled=true;
- if(!SAMPLE||(PHOTO&&!IMG)){let t=txt;
-  try{if(PHOTO){out.innerHTML='<p class="mute">Thầy đang đọc chữ trong ảnh (lần đầu tải bộ đọc chữ hơi lâu)…</p>';t=await ocr(PHOTO);if(!t)throw 0;if(!isVi(t))t=t.replace(/\S*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]\S*\s*/gi,'');$('#src').value=t}
-   const r=await online(t);out.innerHTML=aiHTML(r,t);if(r.praise)say([T(r.praise)])}
-  catch(e){out.innerHTML='<p class="mute">Không kết nối được máy dịch, thầy dùng từ điển có sẵn của trang.</p>'+offline(t)}
-  finally{$('#go').disabled=false}return}
- try{const img=PHOTO&&IMG?await shrink(PHOTO):null;const r=await SAMPLE.json(PROMPT(txt,!!img),img?{images:[img]}:{});out.innerHTML=aiHTML(r||{},txt);if(r&&r.praise)say([T(r.praise)])}
- catch(e){if(e&&e.code==='not_granted'){SAMPLE=null;updAI()}out.innerHTML=(e&&e.code==='rate_limited'?'<div class="fb bad">Thầy đang bận, con đợi một lát rồi bấm lại nhé.</div>':'')+offline(txt)}
- finally{$('#go').disabled=false}
-};
+const ART='https://claude.ai/artifact/9Lw9F5dFerVG6zXiN2X7Sf';
+const noAI=()=>`<p>Dịch cả câu cần AI Claude.</p><a class="btn" href="${ART}" target="_blank" rel="noopener">✨ Mở bản có AI Claude để dịch</a>`;
+const resHTML=r=>{const tr=String(r.translation||''),toEn=r.from!=='en';
+ return `<p class="big3">${toEn?tr.split(/(\s+)/).map(p=>/[a-z]/i.test(p)?`<span class="tw" data-w="${esc(p.replace(/[^a-z']/gi,''))}">${esc(p)}</span>`:esc(p)).join(''):esc(tr)}</p>
+ ${Array.isArray(r.alts)&&r.alts.filter(Boolean).length?`<p class="mute">Cách nói khác: ${r.alts.filter(Boolean).map(esc).join(' · ')}</p>`:''}
+ <div class="row"><button class="soft" data-say="${esc(tr)}" data-lang="${toEn?'en':'vi'}">🔊 Nghe</button>${toEn?`<button class="soft" data-say="${esc(tr)}" data-slow="1">🐢 Chậm</button>`:''}<button class="ghost" id="tcopy" type="button">📋 Chép</button></div>${toEn?'<p class="mute">Bấm vào một từ để nghe và xem nghĩa.</p>':''}`};
+let TRID=0,LASTR=null,TTM=0;
+async function run(auto){
+ const txt=$('#src').value.trim(),out=$('#out'),res=$('#tres'),id=++TRID;clearTimeout(TTM);
+ if(!txt&&!PHOTO){if(!auto)toast('Con gõ, nói hoặc chụp ảnh trước nhé');return}
+ res.innerHTML='<p class="mute">Thầy đang dịch…</p>';if(!auto){out.innerHTML='';$('#go').disabled=true}
+ try{
+  if(!SAMPLE||(PHOTO&&!IMG)){let t=txt;LASTR=null;
+   try{if(PHOTO){res.innerHTML='<p class="mute">Thầy đang đọc chữ trong ảnh (lần đầu tải bộ đọc chữ hơi lâu)…</p>';t=await ocr(PHOTO);if(!t)throw 0;if(!isVi(t))t=t.replace(/\S*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]\S*\s*/gi,'');$('#src').value=t;updCount()}}catch(_){}
+   const g=t&&!PHOTO&&!isVi(t)?await grammar(t).catch(()=>null):null;if(id!==TRID)return;
+   res.innerHTML=noAI();out.innerHTML=(g?aiHTML({from:'en',english:g.fixed,errors:g.errs,praise:g.errs.length?'':'Câu tiếng Anh của con viết đúng rồi, giỏi lắm!'},t):'')+offline(t,g);return}
+  const dd=$('#tdir');if(txt&&!PHOTO&&dd.value!=='auto')dd.value=isVi(txt)?'vi':'en'; // chọn nhầm chiều thì tự sửa theo chữ con gõ
+  const img=PHOTO&&IMG?await shrink(PHOTO):null;const r=await SAMPLE.json(PROMPT(txt,!!img,$('#tdir').value),img?{images:[img]}:{});if(id!==TRID)return;
+  LASTR=r||{};if(PHOTO&&LASTR.source){$('#src').value=LASTR.source;updCount()}
+  res.innerHTML=resHTML(LASTR);out.innerHTML=aiHTML(LASTR,txt);if(!auto&&LASTR.praise)say([T(LASTR.praise)])}
+ catch(e){if(id!==TRID)return;if(e&&e.code==='not_granted'){SAMPLE=null;updAI()}
+  res.innerHTML=e&&e.code==='rate_limited'?'<div class="fb bad">Thầy đang bận, con đợi một lát rồi bấm Dịch lại nhé.</div>':noAI();out.innerHTML=offline(txt)}
+ finally{if(id===TRID)$('#go').disabled=false}
+}
+const updCount=()=>{$('#tcount').textContent=$('#src').value.length+'/2000'};
+$('#go').onclick=()=>run(false);
+// gõ tới đâu dịch tới đó (chỉ khi có AI), đợi con ngừng gõ 1,5 giây
+$('#src').addEventListener('input',()=>{updCount();clearTimeout(TTM);if(SAMPLE&&!PHOTO&&$('#src').value.trim().length>1)TTM=setTimeout(()=>run(true),1500)});
+$('#tdir').onchange=()=>{if(SAMPLE&&$('#src').value.trim())run(true)};
+$('#tswap').onclick=()=>{const d=$('#tdir');if(LASTR&&LASTR.translation){$('#src').value=LASTR.translation;d.value=LASTR.from==='en'?'vi':'en'}else d.value=d.value==='vi'?'en':'vi';updCount();if(SAMPLE&&$('#src').value.trim())run(true)};
+$('#tclear').onclick=()=>{TRID++;clearTimeout(TTM);$('#src').value='';LASTR=null;updCount();$('#tres').innerHTML='<p class="mute">Bản dịch hiện ở đây.</p>';$('#out').innerHTML='';$('#src').focus()};
+$('#tres').addEventListener('click',e=>{const t=e.target.closest('.tw');
+ if(t){const w=t.dataset.w.toLowerCase();if(!w)return;speak(w);const k=((LASTR&&LASTR.words)||[]).find(x=>String(x.en).toLowerCase()===w),a=ALL.find(x=>norm(x.w)===w);
+  if(k||a)toast(`${w} ${(k||a).ipa||''}: ${(k||a).vi}`);return}
+ if(e.target.id==='tcopy'&&LASTR){const tx=String(LASTR.translation||'');(navigator.clipboard?navigator.clipboard.writeText(tx):Promise.reject()).then(()=>toast('Đã chép bản dịch'),()=>toast('Máy chưa cho chép, con bôi đen chữ để chép nhé'))}});
 async function shrink(f){try{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k|0;c.height=b.height*k|0;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(x=>r(x||f),'image/jpeg',.85))}catch(e){return f}}
 $('#photo').onchange=e=>{const f=e.target.files[0];if(!f)return;PHOTO=f;const im=$('#prev');im.src=URL.createObjectURL(f);im.hidden=false;$('#pclear').hidden=false};
 $('#pclear').onclick=()=>{PHOTO=null;$('#prev').hidden=true;$('#pclear').hidden=true;$('#photo').value=''};
 $('#tmic').onclick=()=>{const b=$('#tmic');if(!micOK())return toast('Máy này chưa cho dùng micro ở đây. Con gõ chữ nhé.');const old=b.innerHTML;b.innerHTML='🎙️ Đang nghe';b.classList.add('rec');
- listen($('#tlang').value).then(a=>{if(a[0]){const s=$('#src');s.value=(s.value?s.value+' ':'')+a[0]}else toast('Thầy chưa nghe rõ, con nói lại nhé')}).catch(()=>toast('Máy chưa cho dùng micro. Con gõ chữ nhé.')).finally(()=>{b.innerHTML=old;b.classList.remove('rec')})};
+ listen($('#tlang').value).then(a=>{if(a[0]){const s=$('#src');s.value=(s.value?s.value+' ':'')+a[0];s.dispatchEvent(new Event('input'))}else toast('Thầy chưa nghe rõ, con nói lại nhé')}).catch(()=>toast('Máy chưa cho dùng micro. Con gõ chữ nhé.')).finally(()=>{b.innerHTML=old;b.classList.remove('rec')})};
 
 // nút nghe và đọc theo ở mọi nơi
 document.addEventListener('click',e=>{
