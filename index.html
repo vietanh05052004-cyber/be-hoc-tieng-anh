@@ -133,6 +133,14 @@ legend{font-weight:800;margin-bottom:6px}
 .cf{position:fixed;top:-48px;z-index:99;pointer-events:none;animation:fall 1.9s ease-in forwards}@keyframes fall{to{transform:translateY(112vh) rotate(560deg)}}
 .scorebox{text-align:center;margin:6px 0}.score{font:800 64px/1 'Baloo 2',sans-serif;color:var(--ink)}.score small{font-size:24px;opacity:.6}.grade{font-weight:800;font-size:20px;margin:2px 0}
 .scorebox .stars span{display:inline-block;animation:pop .45s both}.scorebox .stars span:nth-child(2){animation-delay:.25s}.scorebox .stars span:nth-child(3){animation-delay:.5s}
+.qbox{-webkit-user-select:none;user-select:none}.qbox input{-webkit-user-select:text;user-select:text}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:10px 0}.match>div{display:grid;gap:8px}
+.mt{min-height:56px;font-weight:800;font-size:18px;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:14px}
+.mt.big2{font-size:36px}.mt.sel{border-color:var(--sun);background:var(--soft)}.mt.done{border-color:var(--ok);background:var(--okbg)}
+.ans-line,.bank{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:10px;border-radius:16px;margin:8px 0;align-items:center;justify-content:center}
+.ans-line{border:3px dashed var(--sun);background:var(--soft)}.ans-line:empty::before{content:'Kéo hoặc bấm từ vào đây';color:var(--mute)}
+.tile{touch-action:none;user-select:none;-webkit-user-select:none;font-weight:800;font-size:19px;padding:10px 14px;border-radius:12px;color:var(--ink);background:var(--card);border:2px solid var(--line);cursor:grab}
+.tile.drag{position:relative;z-index:50;box-shadow:0 8px 18px rgba(0,0,0,.25);cursor:grabbing}.tile.ok{border-color:var(--ok);background:var(--okbg)}.tile.bad{border-color:var(--bad);background:var(--badbg)}
 .plan{background:var(--card,#fff);border-radius:20px;padding:14px 16px;margin:10px 0 16px;box-shadow:0 2px 0 rgba(0,0,0,.06)}
 .plan h3{margin:0 0 6px}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
 .week div{border-radius:12px;padding:6px 2px;text-align:center;font-size:13px;background:rgba(0,0,0,.04)}.week .td{outline:3px solid #ffd23f}.week .ok{background:var(--okbg)}.week .miss{background:var(--badbg)}
@@ -296,7 +304,7 @@ legend{font-weight:800;margin-bottom:6px}
 <main>
 <section class="band" id="t-thay"><div class="wrap">
  <h2>Học cùng thầy Leo</h2>
- <p class="mute">Thầy đọc tiếng Anh và giảng theo cách con chọn: tiếng Việt, nửa Anh nửa Việt (lệnh ngắn và lời khen bằng tiếng Anh, nghĩa của từ bằng tiếng Việt) hoặc toàn bộ tiếng Anh. Mỗi bài 5 từ: nghe thầy giới thiệu, nhắc lại theo thầy, đặt câu, rồi làm bài ôn.</p>
+ <p class="mute">Thầy đọc tiếng Anh và giảng theo cách con chọn: tiếng Việt, nửa Anh nửa Việt (lệnh ngắn và lời khen bằng tiếng Anh, nghĩa của từ bằng tiếng Việt) hoặc toàn bộ tiếng Anh. Mỗi bài 10 từ (đổi được 5, 10 hoặc 15 từ trong mục “Đặt giờ học”): nghe thầy giới thiệu, nhắc lại theo thầy, đặt câu, rồi làm bài ôn.</p>
  <div class="plan" id="plan"></div>
  <div class="row"><select class="vmode" aria-label="Cách thầy giảng"><option value="vi">Thầy giảng bằng tiếng Việt</option><option value="mix">Nửa Anh nửa Việt</option><option value="en">Toàn bộ bằng tiếng Anh</option></select><select id="ltop" aria-label="Chọn chủ đề bài học"></select><button id="lgo" type="button">▶ Bắt đầu học</button></div>
  <div id="lesson"><div class="les"><div class="say"><span class="e">🦁</span><span>Chào con! Con chọn chủ đề rồi bấm “Bắt đầu học” nhé. Thầy đọc tiếng Anh cho con nghe, con nhắc lại theo thầy.</span></div><div class="pic e" aria-hidden="true">🧒📚</div></div></div>
@@ -368,7 +376,7 @@ legend{font-weight:800;margin-bottom:6px}
    <li>Bấm “Tạo mã giao bài”, chép mã gửi em qua Zalo.</li>
    <li>Em dán mã vào ô “Bài anh giao”, làm xong bấm “Chép kết quả” gửi lại anh.</li>
   </ol>
-  <p>Mỗi ngày 15 phút: 5 từ mới, 1 bài kiểm tra. Cuối tuần giao bài trộn nhiều chủ đề.</p>
+  <p>Mỗi ngày 20–30 phút: 10 từ mới (đổi được 5, 10, 15), 1 bài ôn có nối từ và ghép câu, cuối tuần kiểm tra. Cuối tuần giao bài trộn nhiều chủ đề.</p>
  </div>
  <div>
   <h3>Học theo cách của các app hay</h3>
@@ -399,7 +407,7 @@ const art=w=>/^[aeiou]/i.test(w)?'an':'a';
 const pick=a=>a[Math.random()*a.length|0];
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const LVL={1:'6–8 tuổi',2:'8–10 tuổi',3:'10–12 tuổi'};
-const SKN={nghe:'🎧 Nghe',noi:'🎤 Nói',doc:'📖 Đọc',viet:'✍️ Viết'};
+const SKN={nghe:'🎧 Nghe',noi:'🎤 Nói',doc:'📖 Đọc',viet:'✍️ Viết',match:'🔗 Nối từ',cau:'🧩 Ghép câu'};
 const PRAISE=['Great job!','Well done!','Excellent!','Super!','Awesome!','Good job!'];
 const KHEN=['Giỏi lắm!','Tuyệt vời!','Con giỏi quá!','Đúng rồi, hay lắm!','Siêu quá!'];
 // T = lời thầy: [tiếng Việt, tiếng Anh, m=1 nếu câu mang nghĩa nên chế độ nửa Anh nửa Việt vẫn nói tiếng Việt]
@@ -425,8 +433,21 @@ const TOPICS=[
 {id:'feelings',n:'Cảm xúc',e:'😊',lv:2,tpl:'I am {w}.',tv:'Mình đang {vi}.',d:`happy|😀|vui vẻ|/ˈhæpi/;sad|😢|buồn|/sæd/;angry|😠|tức giận|/ˈæŋɡri/;scared|😱|sợ hãi|/skerd/;surprised|😮|ngạc nhiên|/sɚˈpraɪzd/;sick|🤒|bị ốm|/sɪk/;hot|🥵|nóng|/hɑːt/;cold|🥶|lạnh|/koʊld/;sleepy|😴|buồn ngủ|/ˈsliːpi/;hungry|😋|đói bụng|/ˈhʌŋɡri/;tired|😩|mệt|/taɪɚd/`},
 {id:'jobs',n:'Nghề nghiệp',e:'👩‍🚒',lv:3,tpl:'I want to be {a} {w}.',tv:'Mình muốn làm {vi}.',d:`teacher|🧑‍🏫|giáo viên|/ˈtiːtʃɚ/;doctor|🧑‍⚕️|bác sĩ|/ˈdɑːktɚ/;dentist|🦷|nha sĩ|/ˈdentɪst/;farmer|🧑‍🌾|nông dân|/ˈfɑːrmɚ/;cook|🧑‍🍳|đầu bếp|/kʊk/;police officer|👮|cảnh sát|/pəˈliːs ˌɔːfɪsɚ/;firefighter|🧑‍🚒|lính cứu hỏa|/ˈfaɪɚfaɪtɚ/;pilot|🧑‍✈️|phi công|/ˈpaɪlət/;singer|🧑‍🎤|ca sĩ|/ˈsɪŋɚ/;artist|🧑‍🎨|họa sĩ|/ˈɑːrtɪst/;astronaut|🧑‍🚀|phi hành gia|/ˈæstrənɔːt/;scientist|🧑‍🔬|nhà khoa học|/ˈsaɪəntɪst/;builder|👷|thợ xây|/ˈbɪldɚ/`},
 {id:'actions',n:'Hành động',e:'🏃',lv:3,tpl:'I can {w}.',tv:'Mình biết {vi}.',d:`run|🏃|chạy|/rʌn/;walk|🚶|đi bộ|/wɔːk/;jump|🦘|nhảy lên|/dʒʌmp/;swim|🏊|bơi|/swɪm/;dance|💃|nhảy múa|/dæns/;sing|🎤|hát|/sɪŋ/;read|📚|đọc|/riːd/;write|✍️|viết|/raɪt/;draw|🎨|vẽ|/drɔː/;cook|🍳|nấu ăn|/kʊk/;climb|🧗|leo trèo|/klaɪm/;ride a bike|🚴|đạp xe|/raɪd ə baɪk/;sleep|🛌|ngủ|/sliːp/;play football|🥅|đá bóng|/pleɪ ˈfʊtbɔːl/`},
-{id:'phrases',n:'Câu giao tiếp',e:'💬',lv:3,tpl:'{w}',tv:'{vi}',d:`Hello!|👋|Xin chào!|/həˈloʊ/;Bye-bye!|🙋|Tạm biệt!|/ˌbaɪ ˈbaɪ/;Thank you!|🙏|Cảm ơn!|/ˈθæŋk juː/;Sorry!|😔|Xin lỗi!|/ˈsɑːri/;Good morning!|🌅|Chào buổi sáng!|/ɡʊd ˈmɔːrnɪŋ/;Good night!|🌃|Chúc ngủ ngon!|/ɡʊd ˈnaɪt/;How are you?|🤗|Bạn có khỏe không?|/haʊ ɑːr juː/;I'm fine, thank you.|👍|Mình khỏe, cảm ơn.|/aɪm faɪn ˈθæŋk juː/;What's your name?|❓|Bạn tên là gì?|/wʌts jɚ neɪm/;My name is Nam.|📛|Mình tên là Nam.|/maɪ neɪm ɪz nɑːm/;How old are you?|🎂|Bạn bao nhiêu tuổi?|/haʊ oʊld ɑːr juː/;I am eight years old.|🧒|Mình tám tuổi.|/aɪ æm eɪt jɪrz oʊld/;Nice to meet you!|🤝|Rất vui được gặp bạn!|/naɪs tə miːt juː/;Can you help me?|🆘|Bạn giúp mình được không?|/kæn juː help miː/;I love you, Mom!|❤️|Con yêu mẹ!|/aɪ lʌv juː mɑːm/`}
+{id:'phrases',n:'Câu giao tiếp',e:'💬',lv:3,tpl:'{w}',tv:'{vi}',d:`Hello!|👋|Xin chào!|/həˈloʊ/;Bye-bye!|🙋|Tạm biệt!|/ˌbaɪ ˈbaɪ/;Thank you!|🙏|Cảm ơn!|/ˈθæŋk juː/;Sorry!|😔|Xin lỗi!|/ˈsɑːri/;Good morning!|🌅|Chào buổi sáng!|/ɡʊd ˈmɔːrnɪŋ/;Good night!|🌃|Chúc ngủ ngon!|/ɡʊd ˈnaɪt/;How are you?|🤗|Bạn có khỏe không?|/haʊ ɑːr juː/;I'm fine, thank you.|👍|Mình khỏe, cảm ơn.|/aɪm faɪn ˈθæŋk juː/;What's your name?|❓|Bạn tên là gì?|/wʌts jɚ neɪm/;My name is Nam.|📛|Mình tên là Nam.|/maɪ neɪm ɪz nɑːm/;How old are you?|🎂|Bạn bao nhiêu tuổi?|/haʊ oʊld ɑːr juː/;I am eight years old.|🧒|Mình tám tuổi.|/aɪ æm eɪt jɪrz oʊld/;Nice to meet you!|🤝|Rất vui được gặp bạn!|/naɪs tə miːt juː/;Can you help me?|🆘|Bạn giúp mình được không?|/kæn juː help miː/;I love you, Mom!|❤️|Con yêu mẹ!|/aɪ lʌv juː mɑːm/`},
+{id:'sea',n:'Động vật biển',e:'🌊',lv:1,tpl:'I can see {a} {w}.',tv:'Mình nhìn thấy {vi}.',d:`whale|🐳|cá voi|/weɪl/;dolphin|🐬|cá heo|/ˈdɑːlfɪn/;shark|🦈|cá mập|/ʃɑːrk/;octopus|🐙|con bạch tuộc|/ˈɑːktəpəs/;crab|🦀|con cua|/kræb/;turtle|🐢|con rùa|/ˈtɝːtəl/;seal|🦭|hải cẩu|/siːl/;shrimp|🦐|con tôm|/ʃrɪmp/;squid|🦑|con mực|/skwɪd/;penguin|🐧|chim cánh cụt|/ˈpeŋɡwɪn/;shell|🐚|vỏ ốc biển|/ʃel/;lobster|🦞|tôm hùm|/ˈlɑːbstɚ/`},
+{id:'fruits',n:'Trái cây',e:'🍍',lv:1,tpl:'This is {a} {w}.',tv:'Đây là {vi}.',d:`pineapple|🍍|quả dứa|/ˈpaɪnæpəl/;lemon|🍋|quả chanh|/ˈlemən/;peach|🍑|quả đào|/piːtʃ/;pear|🍐|quả lê|/per/;cherry|🍒|quả anh đào|/ˈtʃeri/;coconut|🥥|quả dừa|/ˈkoʊkənʌt/;kiwi|🥝|quả kiwi|/ˈkiːwiː/;melon|🍈|quả dưa lưới|/ˈmelən/;avocado|🥑|quả bơ|/ˌævəˈkɑːdoʊ/;blueberry|🫐|quả việt quất|/ˈbluːberi/`},
+{id:'shapes',n:'Hình khối',e:'🔷',lv:1,tpl:'This is {a} {w}.',tv:'Đây là {vi}.',d:`circle|🔴|hình tròn|/ˈsɝːkəl/;square|🔲|hình vuông|/skwer/;triangle|🔺|hình tam giác|/ˈtraɪæŋɡəl/;heart|♥️|hình trái tim|/hɑːrt/;diamond|🔷|hình thoi|/ˈdaɪmənd/;cross|❌|dấu nhân|/krɔːs/;arrow|➡️|mũi tên|/ˈæroʊ/`},
+{id:'animals2',n:'Con vật trong rừng, trang trại',e:'🦊',lv:2,tpl:'I can see {a} {w}.',tv:'Mình nhìn thấy {vi}.',d:`sheep|🐑|con cừu|/ʃiːp/;goat|🐐|con dê|/ɡoʊt/;mouse|🐭|con chuột|/maʊs/;turkey|🦃|gà tây|/ˈtɝːki/;camel|🐫|con lạc đà|/ˈkæməl/;panda|🐼|gấu trúc|/ˈpændə/;fox|🦊|con cáo|/fɑːks/;wolf|🐺|chó sói|/wʊlf/;owl|🦉|con cú|/aʊl/;parrot|🦜|con vẹt|/ˈpærət/;deer|🦌|con hươu|/dɪr/;crocodile|🐊|cá sấu|/ˈkrɑːkədaɪl/;hippo|🦛|hà mã|/ˈhɪpoʊ/;squirrel|🐿️|con sóc|/ˈskwɝːəl/;bat|🦇|con dơi|/bæt/;koala|🐨|gấu túi|/koʊˈɑːlə/`},
+{id:'bugs',n:'Côn trùng',e:'🐞',lv:2,tpl:'I can see {a} {w}.',tv:'Mình nhìn thấy {vi}.',d:`bee|🐝|con ong|/biː/;ant|🐜|con kiến|/ænt/;ladybug|🐞|con bọ rùa|/ˈleɪdibʌɡ/;spider|🕷️|con nhện|/ˈspaɪdɚ/;snail|🐌|con ốc sên|/sneɪl/;mosquito|🦟|con muỗi|/məˈskiːtoʊ/;cricket|🦗|con dế|/ˈkrɪkɪt/;worm|🪱|con giun|/wɝːm/;beetle|🪲|con bọ cánh cứng|/ˈbiːtəl/;caterpillar|🐛|con sâu|/ˈkætɚpɪlɚ/;fly|🪰|con ruồi|/flaɪ/;scorpion|🦂|con bọ cạp|/ˈskɔːrpiən/`},
+{id:'veggies',n:'Rau củ',e:'🥕',lv:2,tpl:'This is {a} {w}.',tv:'Đây là {vi}.',d:`potato|🥔|củ khoai tây|/pəˈteɪtoʊ/;tomato|🍅|quả cà chua|/təˈmeɪtoʊ/;corn|🌽|bắp ngô|/kɔːrn/|I like corn.|Mình thích ăn ngô.;cucumber|🥒|quả dưa chuột|/ˈkjuːkʌmbɚ/;onion|🧅|củ hành|/ˈʌnjən/;garlic|🧄|củ tỏi|/ˈɡɑːrlɪk/|I don't like garlic.|Mình không thích tỏi.;broccoli|🥦|bông cải xanh|/ˈbrɑːkəli/|Broccoli is good for me.|Bông cải xanh tốt cho mình.;mushroom|🍄|cây nấm|/ˈmʌʃruːm/;pepper|🫑|quả ớt chuông|/ˈpepɚ/;eggplant|🍆|quả cà tím|/ˈeɡplænt/;pumpkin|🎃|quả bí ngô|/ˈpʌmpkɪn/;lettuce|🥬|rau xà lách|/ˈletɪs/|I eat lettuce.|Mình ăn rau xà lách.;peanut|🥜|hạt lạc (đậu phộng)|/ˈpiːnʌt/`},
+{id:'meals',n:'Món ăn, đồ uống',e:'🍽️',lv:2,tpl:'I like {w}.',tv:'Mình thích {vi}.',d:`breakfast|🥐|bữa sáng|/ˈbrekfəst/|I eat breakfast at seven.|Mình ăn sáng lúc bảy giờ.;lunch|🍱|bữa trưa|/lʌntʃ/|It's time for lunch.|Đến giờ ăn trưa rồi.;dinner|🍽️|bữa tối|/ˈdɪnɚ/|We have dinner together.|Cả nhà mình ăn tối cùng nhau.;juice|🧃|nước ép|/dʒuːs/|I drink orange juice.|Mình uống nước cam ép.;tea|🍵|trà|/tiː/|My grandpa drinks tea.|Ông mình uống trà.;soup|🍲|món canh|/suːp/|The soup is hot.|Bát canh nóng quá.;noodles|🍜|mì, phở|/ˈnuːdəlz/;cookie|🍪|bánh quy|/ˈkʊki/|Can I have a cookie?|Con ăn một cái bánh quy được không?;sandwich|🥪|bánh mì kẹp|/ˈsænwɪtʃ/|I have a sandwich for lunch.|Bữa trưa mình ăn bánh mì kẹp.;cheese|🧀|phô mai|/tʃiːz/;chocolate|🍫|sô-cô-la|/ˈtʃɑːklət/;hamburger|🍔|bánh hăm-bơ-gơ|/ˈhæmbɝːɡɚ/|I want a hamburger.|Mình muốn ăn một cái bánh hăm-bơ-gơ.;French fries|🍟|khoai tây chiên|/ˌfrentʃ ˈfraɪz/`},
+{id:'places',n:'Nơi chốn',e:'🏙️',lv:2,tpl:"Let's go to the {w}.",tv:'Mình cùng đi {vi} nhé.',d:`park|🏞️|công viên|/pɑːrk/;hospital|🏥|bệnh viện|/ˈhɑːspɪtəl/;supermarket|🛒|siêu thị|/ˈsuːpɚmɑːrkɪt/;library|🏛️|thư viện|/ˈlaɪbreri/;beach|🏖️|bãi biển|/biːtʃ/;cinema|🎬|rạp chiếu phim|/ˈsɪnəmə/;bank|🏦|ngân hàng|/bæŋk/;post office|🏤|bưu điện|/ˈpoʊst ˌɑːfɪs/;restaurant|🍴|nhà hàng|/ˈrestərɑːnt/;farm|🚜|nông trại|/fɑːrm/;airport|🛫|sân bay|/ˈerpɔːrt/;hotel|🏨|khách sạn|/hoʊˈtel/;castle|🏰|lâu đài|/ˈkæsəl/`},
+{id:'sports',n:'Thể thao',e:'🏀',lv:2,tpl:'I like {w}.',tv:'Mình thích {vi}.',d:`basketball|🏀|bóng rổ|/ˈbæskɪtbɔːl/;volleyball|🏐|bóng chuyền|/ˈvɑːlibɔːl/;tennis|🎾|quần vợt|/ˈtenɪs/;badminton|🏸|cầu lông|/ˈbædmɪntən/;baseball|⚾|bóng chày|/ˈbeɪsbɔːl/;table tennis|🏓|bóng bàn|/ˈteɪbəl ˌtenɪs/;chess|♟️|cờ vua|/tʃes/;skating|⛸️|trượt băng|/ˈskeɪtɪŋ/;skiing|⛷️|trượt tuyết|/ˈskiːɪŋ/;boxing|🥊|quyền anh|/ˈbɑːksɪŋ/;karate|🥋|võ ka-ra-tê|/kəˈrɑːti/;cycling|🚵|đạp xe|/ˈsaɪklɪŋ/;golf|⛳|đánh gôn|/ɡɑːlf/`},
+{id:'holidays',n:'Lễ hội',e:'🎉',lv:2,tpl:'Look at the {w}!',tv:'Nhìn {vi} kìa!',d:`Christmas tree|🎄|cây thông Nô-en|/ˈkrɪsməs triː/;Santa Claus|🎅|ông già Nô-en|/ˈsæntə klɔːz/|Santa Claus is coming!|Ông già Nô-en đến rồi!;gift|🎁|món quà|/ɡɪft/;candle|🕯️|cây nến|/ˈkændəl/;snowman|⛄|người tuyết|/ˈsnoʊmæn/;bell|🔔|cái chuông|/bel/;fireworks|🎆|pháo hoa|/ˈfaɪɚwɝːks/;lantern|🏮|đèn lồng|/ˈlæntɚn/;party|🥳|bữa tiệc|/ˈpɑːrti/|Let's have a party!|Mình cùng mở tiệc nhé!;lucky money|🧧|tiền lì xì|/ˈlʌki ˈmʌni/|I get lucky money at Tet.|Tết mình được nhận tiền lì xì.;mask|🎭|mặt nạ|/mæsk/;card|💌|tấm thiệp|/kɑːrd/|I make a card for Mom.|Mình làm thiệp tặng mẹ.`},
+{id:'routine',n:'Việc hằng ngày',e:'⏰',lv:3,tpl:'I {w} every day.',tv:'Mình {vi} mỗi ngày.',d:`wake up|⏰|thức dậy|/weɪk ʌp/|I wake up at six.|Mình thức dậy lúc sáu giờ.;brush my teeth|🪥|đánh răng|/brʌʃ maɪ tiːθ/;wash my face|🧼|rửa mặt|/wɑːʃ maɪ feɪs/;take a shower|🚿|tắm|/teɪk ə ˈʃaʊɚ/;get dressed|👔|mặc quần áo|/ɡet drest/;eat breakfast|🥞|ăn sáng|/iːt ˈbrekfəst/;go to school|🚸|đi học|/ɡoʊ tə skuːl/;do my homework|📝|làm bài tập về nhà|/duː maɪ ˈhoʊmwɝːk/;clean my room|🧽|dọn phòng|/kliːn maɪ ruːm/;help my mom|🧹|giúp mẹ|/help maɪ mɑːm/;feed my dog|🦴|cho chó ăn|/fiːd maɪ dɔːɡ/;go to bed|🥱|đi ngủ|/ɡoʊ tə bed/|I go to bed at nine.|Mình đi ngủ lúc chín giờ.`},
+{id:'space',n:'Vũ trụ',e:'🪐',lv:3,tpl:'Look at the {w}!',tv:'Nhìn {vi} kìa!',d:`planet|🪐|hành tinh|/ˈplænɪt/;Earth|🌍|Trái Đất|/ɝːθ/|We live on Earth.|Chúng mình sống trên Trái Đất.;comet|☄️|sao chổi|/ˈkɑːmɪt/;alien|👽|người ngoài hành tinh|/ˈeɪliən/|The alien is green.|Người ngoài hành tinh màu xanh lá.;UFO|🛸|đĩa bay|/ˌjuː ef ˈoʊ/|I see a UFO!|Mình thấy đĩa bay!;telescope|🔭|kính thiên văn|/ˈtelɪskoʊp/;satellite|🛰️|vệ tinh|/ˈsætəlaɪt/;galaxy|🌌|dải ngân hà|/ˈɡæləksi/`},
 ];
+TOPICS.sort((a,b)=>a.lv-b.lv); // chủ đề dễ học trước
 const ALL=[];
 const vshort=v=>v.replace(/\s*\(.*?\)/g,'').split(',')[0].trim();
 for(const t of TOPICS)t.words=t.d.split(';').map(r=>{const[w,e,vi,ipa,s,sv]=r.split('|');const vs=t.id==='phrases'?vi:vshort(vi);const o={w,e,vi,vs,ipa,t:t.id,i:ALL.length,s:s||t.tpl.replace('{a}',art(w)).replace('{w}',w),sv:sv||t.tv.replace('{vi}',vs)};ALL.push(o);return o});
@@ -602,9 +623,13 @@ function teach(parts){const el=$('#lsay');if(el)el.innerHTML=parts.map(tp).filte
 function lines(x,st){const tip=tipsFor(x.ipa)[0];return st===0?[T(`Đây là ${x.vs}. Tiếng Anh gọi là`,'Look! This is',1),['en',x.w],T('Con nghe thầy đọc chậm nhé.','Listen again, slowly.'),['en',x.w,1]]
  :st===1?[T('Bây giờ con nhắc lại theo thầy nhé.','Now repeat after me.'),['en',x.w],(tip?T('Mẹo nhỏ: '+tip.t):T('Con đọc to và rõ nhé.','Say it loud and clear.'))]
  :[T('Mình đặt câu với từ này nhé.',"Let's make a sentence with this word."),['en',x.s],T('Nghĩa là: '+x.sv)]}
-function lessonStart(tid){const t=TBY[tid];let ws=t.words.filter(x=>!S.learned[x.w]);const rev=!ws.length;ws=(rev?shuffle(t.words):ws).slice(0,5);
- L={t,ws,i:0,st:0,pts:ws.map(()=>({}))};$('#ltop').value=tid;
- renderL([T(`${S.name?S.name+' ơi! ':''}${rev?'Con thuộc hết chủ đề này rồi, hôm nay mình ôn lại':'Hôm nay mình học'} ${ws.length} từ về ${t.n.toLowerCase()} nhé. Con nghe thầy, rồi nhắc lại theo thầy.`,`${S.name?S.name+', ':''}${rev?"let's review":'today we learn'} ${ws.length} words about ${t.id}. Listen to me, then repeat after me.`)]);
+const NW=()=>+S.plan.words||10;
+// N từ mỗi bài: lấy từ chưa học của chủ đề này, thiếu thì lấy tiếp ở các chủ đề sau
+function lessonStart(tid){const t=TBY[tid],N=NW(),k=TOPICS.indexOf(t);let ws=t.words.filter(x=>!S.learned[x.w]);const rev=!ws.length;
+ if(rev)ws=shuffle(t.words);else for(const o of TOPICS.slice(k+1).concat(TOPICS.slice(0,k))){if(ws.length>=N)break;ws=ws.concat(o.words.filter(x=>!S.learned[x.w]))}
+ ws=ws.slice(0,N);const tids=[...new Set(ws.map(x=>x.t))],tn=tids.map(i=>TBY[i].n.toLowerCase()).join(', ');
+ L={t,tids,tn,ws,i:0,st:0,pts:ws.map(()=>({}))};$('#ltop').value=tid;
+ renderL([T(`${S.name?S.name+' ơi! ':''}${rev?'Con thuộc hết chủ đề này rồi, hôm nay mình ôn lại':'Hôm nay mình học'} ${ws.length} từ về ${tn} nhé. Con nghe thầy, rồi nhắc lại theo thầy.`,`${S.name?S.name+', ':''}${rev?"let's review":'today we learn'} ${ws.length} words about ${tids.join(', ')}. Listen to me, then repeat after me.`)]);
  $('#lesson').scrollIntoView({behavior:'smooth',block:'start'})}
 function renderL(pre=[]){
  const box=$('#lesson');
@@ -612,10 +637,10 @@ function renderL(pre=[]){
   for(const x of L.ws)if(!S.learned[x.w]){S.learned[x.w]=today();touch('w')}
   // 2 điểm mỗi từ: nhắc lại + đặt câu; mic chấm đúng = 1, chưa chấm được = 0,5 (máy không có mic thì đọc xong = 1)
   const got=L.pts.reduce((a,o)=>a+(o.w||0)+(o.s||0),0),tot=L.ws.length*2,lsc=sc10(got,tot),lst=lsc>=9?3:lsc>=7?2:lsc>=4?1:0;
-  if(!L.fin){L.fin=1;S.stars+=lst;S.hist.unshift({d:today(),name:'Bài học: '+L.t.n,ok:got,tot,st:lst,sc:lsc});S.hist=S.hist.slice(0,30);const dd=S.done[today()]=S.done[today()]||{};dd.l=Math.max(dd.l??0,lsc);save();stats();renderInbox();sfx('win');boom(lst>=2?36:14)}
-  box.innerHTML=`<div class="les pop"><div class="pic e" aria-hidden="true">🏆</div><div><div class="say"><span class="e">🦁</span><span id="lsay"></span></div>${scoreHTML(lsc,lst)}<h3>Hôm nay con đã học</h3><div class="miss">${L.ws.map(x=>`<button class="soft" data-seq="${seq([['en',x.w],T(x.vs)])}"><span class="e">${x.e}</span> ${esc(x.w)}</button>`).join('')}</div><div class="row"><button id="lquiz" type="button">▶ Làm bài ôn</button><button class="ghost" id="lmore" type="button">Học 5 từ tiếp</button></div></div></div>`;
+  if(!L.fin){L.fin=1;S.stars+=lst;S.hist.unshift({d:today(),name:'Bài học: '+L.tn,ok:got,tot,st:lst,sc:lsc});S.hist=S.hist.slice(0,30);const dd=S.done[today()]=S.done[today()]||{};dd.l=Math.max(dd.l??0,lsc);save();stats();renderInbox();sfx('win');boom(lst>=2?36:14)}
+  box.innerHTML=`<div class="les pop"><div class="pic e" aria-hidden="true">🏆</div><div><div class="say"><span class="e">🦁</span><span id="lsay"></span></div>${scoreHTML(lsc,lst)}<h3>Hôm nay con đã học</h3><div class="miss">${L.ws.map(x=>`<button class="soft" data-seq="${seq([['en',x.w],T(x.vs)])}"><span class="e">${x.e}</span> ${esc(x.w)}</button>`).join('')}</div><div class="row"><button id="lquiz" type="button">▶ Làm bài ôn</button><button class="ghost" id="lmore" type="button">Học ${NW()} từ tiếp</button></div></div></div>`;
   teach([T('Giỏi lắm! Hôm nay con đã học','Great job! Today you learned'),...L.ws.map(x=>['en',x.w]),T('Bây giờ mình làm bài ôn nhanh để thầy xem con nhớ chưa nhé.',"Now let's do a quick review.")]);
-  countUp(box);$('#lquiz').onclick=()=>startQuiz([L.t.id],['nghe','noi','viet'],L.ws.length,'',L.ws);
+  countUp(box);$('#lquiz').onclick=()=>startQuiz(L.tids,['nghe','noi','match','cau','viet'],2,'',L.ws);
   $('#lmore').onclick=()=>lessonStart(L.t.id);return}
  const x=L.ws[L.i],st=L.st,last=L.i===L.ws.length-1;
  const body=st===2?`<p class="read">${esc(x.s)}</p><p class="vi">${esc(x.sv)}</p>`:`<p class="lw">${esc(x.w)}</p><p class="ipa">${x.ipa}</p><p class="vi">${esc(x.vs)}</p>${st===1?tipsHTML(x.ipa):''}`;
@@ -689,21 +714,28 @@ function opts(it,pool){const seen=new Set([it.w,it.e]),o=[it];for(const x of shu
 function startQuiz(tids,skills,n,code,words,kind,kday){
  if(!tids.length||!skills.length)return toast('Chọn ít nhất 1 chủ đề và 1 kỹ năng');
  const pool=words||ALL.filter(x=>tids.includes(x.t)),qs=[];
- for(const s of skills){let p=shuffle(pool);while(p.length<n)p=p.concat(shuffle(pool));for(const it of p.slice(0,n))qs.push({s,it,opts:(s==='nghe'||s==='doc')?opts(it,pool):null})}
+ const long=x=>x.s.split(' ').length>=3;
+ for(const s of skills){let src=s==='cau'?pool.filter(long):pool;if(!src.length)src=ALL.filter(x=>tids.includes(x.t)&&long(x));if(!src.length)continue;
+  let p=shuffle(src);while(p.length<n)p=p.concat(shuffle(src));for(const it of p.slice(0,n))qs.push({s,it,opts:(s==='nghe'||s==='doc'||s==='match')?opts(it,pool):null})}
+ if(!qs.length)return toast('Chưa đủ từ để ra bài, con học thêm từ nhé');
  Q={qs,i:0,ok:{},tot:{},miss:[],code,tids,skills,n,words,kind,kday,done:false};
  show('bai');if(location.hash!=='#bai'&&!code)history.replaceState(null,'','#bai');
  $('#qbox').hidden=false;renderQ();$('#qbox').scrollIntoView({behavior:'smooth',block:'start'});
 }
 const optsHTML=q=>`<div class="opts">${q.opts.map((o,k)=>`<button class="op e" data-k="${k}" aria-label="Lựa chọn ${k+1}">${o.e}</button>`).join('')}</div>`;
 function renderQ(){
- const q=Q.qs[Q.i],x=q.it,N=Q.qs.length;Q.done=false;
+ const q=Q.qs[Q.i],x=q.it,N=Q.qs.length;Q.done=false;Q.got=0;Q.err=0;
  let h=`<div class="qtop"><b>Câu ${Q.i+1}/${N}</b><span class="tag">${SKN[q.s]}</span><button class="ghost" id="qquit" type="button">Dừng</button></div><div class="bar"><i style="width:${Q.i/N*100}%"></i></div>`;
  if(q.s==='nghe')h+=`<p class="qt">Nghe thầy đọc rồi chọn hình đúng</p><div class="row"><button class="soft" data-q="say">🔊 Nghe lại</button><button class="soft" data-q="slow">🐢 Nghe chậm</button></div>${optsHTML(q)}`;
  else if(q.s==='doc')h+=`<p class="qt">Đọc câu rồi chọn hình đúng</p><p class="read">${esc(x.s)}</p>${optsHTML(q)}`;
+ else if(q.s==='match'){const pic=Q.i%2===0,K=q.opts.map((o,k)=>k);
+  h+=`<p class="qt">Nối ${pic?'mỗi hình':'nghĩa tiếng Việt'} với từ tiếng Anh đúng</p><p class="mute">Bấm một ô bên trái rồi bấm từ bên phải.</p><div class="match"><div>${shuffle(K).map(k=>`<button class="mt${pic?' e big2':''}" data-m="L${k}" type="button">${pic?q.opts[k].e:esc(q.opts[k].vs)}</button>`).join('')}</div><div>${shuffle(K).map(k=>`<button class="mt" data-m="R${k}" type="button">${esc(q.opts[k].w)}</button>`).join('')}</div></div>`}
+ else if(q.s==='cau'){q.toks=x.s.replace(/[.!?]+$/,'').split(/\s+/);let sh=shuffle(q.toks);for(let i=0;i<6&&sh.join(' ')===q.toks.join(' ');i++)sh=shuffle(q.toks);
+  h+=`<p class="qt">Kéo các từ vào ô để ghép thành câu đúng</p><p class="vi">${esc(x.sv)}</p><div class="ans-line" id="cline"></div><div class="bank" id="cbank">${sh.map(w=>`<button class="tile" type="button">${esc(w)}</button>`).join('')}</div><div class="row"><button data-q="ccheck" type="button">Kiểm tra</button><button class="soft" data-q="ssay" type="button">🔊 Nghe gợi ý</button><button class="ghost" data-q="creset" type="button">Làm lại</button></div>`}
  else if(q.s==='noi')h+=`<p class="qt">Nhìn hình, nói bằng tiếng Anh</p><div class="big e">${x.e}</div><p class="vi">${esc(x.vi)}</p><div class="row">${micOK()?'<button data-q="mic">🎤 Bấm rồi nói</button><button class="ghost" data-q="self">Tự chấm</button>':'<button data-q="self">Con nói xong, nghe mẫu</button>'}</div><div id="qheard"></div>`;
  else h+=`<p class="qt">Nhìn hình, nghe rồi viết bằng tiếng Anh</p><div class="big e">${x.e}</div><p class="vi">${esc(x.vi)}</p><div class="row"><button class="soft" data-q="say">🔊 Nghe</button><button class="ghost" data-q="hint">💡 Gợi ý</button></div><form class="row" id="wf"><input id="wi" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Viết bằng tiếng Anh" placeholder="Gõ ở đây"><button>Kiểm tra</button></form><p id="hintp" class="mute"></p>`;
  $('#qbox').innerHTML=h+'<div id="qfb"></div>';
- say(q.s==='nghe'?[T('Con nghe thầy đọc rồi chọn hình đúng nhé.','Listen and choose the right picture.'),['en',x.w]]:q.s==='viet'?[T('Con nghe rồi viết từ này bằng tiếng Anh nhé.','Listen and write this word in English.'),['en',x.w]]:q.s==='doc'?[T('Con đọc câu này rồi chọn hình đúng nhé.','Read the sentence and choose the right picture.')]:[T('Con nhìn hình rồi nói bằng tiếng Anh nhé.','Look at the picture and say it in English.'),T(`Đây là ${x.vs}.`)]);
+ say(q.s==='match'?[T(Q.i%2===0?'Con nối mỗi hình với từ tiếng Anh đúng nhé.':'Con nối nghĩa tiếng Việt với từ tiếng Anh đúng nhé.','Match each one with the right English word.')]:q.s==='cau'?[T('Con kéo các từ để ghép thành câu đúng nhé.','Drag the words to make a sentence.')]:q.s==='nghe'?[T('Con nghe thầy đọc rồi chọn hình đúng nhé.','Listen and choose the right picture.'),['en',x.w]]:q.s==='viet'?[T('Con nghe rồi viết từ này bằng tiếng Anh nhé.','Listen and write this word in English.'),['en',x.w]]:q.s==='doc'?[T('Con đọc câu này rồi chọn hình đúng nhé.','Read the sentence and choose the right picture.')]:[T('Con nhìn hình rồi nói bằng tiếng Anh nhé.','Look at the picture and say it in English.'),T(`Đây là ${x.vs}.`)]);
  if(q.s==='viet'){$('#wi').focus({preventScroll:true});$('#wf').onsubmit=e=>{e.preventDefault();if(Q.done)return;const v=$('#wi').value.trim();if(!v)return;const ok=norm(v)===norm(x.w);$('#wi').disabled=true;
   answer(ok,ok?'':`<p>Con viết: <span class="dl">${diffHTML(v,x.w)}</span></p>${diffNotes(v,x.w)}<p class="mute">Chữ đỏ gạch là chữ sai hoặc thừa, chữ xanh là chữ đúng cần viết.</p>`)}}
 }
@@ -711,9 +743,9 @@ function answer(ok,extra){
  if(Q.done)return;Q.done=true;const q=Q.qs[Q.i],x=q.it;
  Q.tot[q.s]=(Q.tot[q.s]||0)+1;if(ok)Q.ok[q.s]=(Q.ok[q.s]||0)+1;else Q.miss.push(x);
  $$('#qbox .op').forEach(b=>b.disabled=true);sfx(ok?'ok':'bad');if(ok)boom(8);
- $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'bad shake'} pop">${ok?'<b>🎉 Giỏi lắm!</b>':'<b>💪 Chưa đúng, mình cùng xem lại nhé:</b>'}${extra}<p class="ans"><span class="e">${x.e}</span> <b>${esc(x.w)}</b> <span class="ipa">${x.ipa}</span>: ${esc(x.vi)} <button class="soft" data-say="${esc(x.w)}" aria-label="Nghe">🔊</button></p>${ok?'':tipsHTML(x.ipa)}</div><button id="qnext" type="button">${Q.i+1<Q.qs.length?'Câu tiếp →':'Xem kết quả 🏆'}</button>`;
+ $('#qfb').innerHTML=`<div class="fb ${ok?'ok':'bad shake'} pop">${ok?'<b>🎉 Giỏi lắm!</b>':'<b>💪 Chưa đúng, mình cùng xem lại nhé:</b>'}${extra}${q.s==='cau'?`<p class="ans"><b>${esc(x.s)}</b> <button class="soft" data-say="${esc(x.s)}" aria-label="Nghe">🔊</button><br>${esc(x.sv)}</p>`:q.s==='match'?`<p class="ans">${q.opts.map(o=>`<span class="e">${o.e}</span> <b>${esc(o.w)}</b>: ${esc(o.vs)}`).join(' · ')}</p>`:`<p class="ans"><span class="e">${x.e}</span> <b>${esc(x.w)}</b> <span class="ipa">${x.ipa}</span>: ${esc(x.vi)} <button class="soft" data-say="${esc(x.w)}" aria-label="Nghe">🔊</button></p>${ok?'':tipsHTML(x.ipa)}`}</div><button id="qnext" type="button">${Q.i+1<Q.qs.length?'Câu tiếp →':'Xem kết quả 🏆'}</button>`;
  const tip=tipsFor(x.ipa)[0];
- say(ok?[T(khen(),pick(PRAISE))]:[T('Chưa đúng rồi. Từ đúng là','Not quite. The answer is'),['en',x.w],T('nghĩa là '+x.vs),...(q.s==='viet'?[T('Đánh vần là',"Let's spell it:"),['en',spell(x.w)]]:[]),...(tip?[T('Mẹo nhỏ: '+tip.t)]:[])]);
+ say(ok?[T(khen(),pick(PRAISE)),...(q.s==='cau'?[['en',x.s]]:[])]:q.s==='cau'?[T('Chưa đúng rồi. Câu đúng là','Not quite. The right sentence is'),['en',x.s],T(x.sv)]:q.s==='match'?[T('Con nối sai vài cặp rồi. Mình nghe lại nhé.','Some pairs were wrong. Listen again.'),...q.opts.flatMap(o=>[['en',o.w],T(o.vs)])]:[T('Chưa đúng rồi. Từ đúng là','Not quite. The answer is'),['en',x.w],T('nghĩa là '+x.vs),...(q.s==='viet'?[T('Đánh vần là',"Let's spell it:"),['en',spell(x.w)]]:[]),...(tip?[T('Mẹo nhỏ: '+tip.t)]:[])]);
  $('#qnext').focus({preventScroll:true});
 }
 function finish(){
@@ -734,6 +766,18 @@ function finish(){
 }
 $('#qbox').onclick=e=>{const b=e.target.closest('button');if(!b||!Q)return;const q=Q.qs[Q.i],x=q.it,a=b.dataset.q;
  if(b.id==='qquit'){Q=null;$('#qbox').hidden=true;return}
+ if(b.dataset.m){if(Q.done||b.classList.contains('done'))return;const sd=b.dataset.m[0],k=b.dataset.m.slice(1);if(sd==='R')speak(q.opts[+k].w);
+  const o=$('#qbox .mt.sel');if(!o||o.dataset.m[0]===sd){if(o)o.classList.remove('sel');b.classList.add('sel');return}
+  o.classList.remove('sel');
+  if(o.dataset.m.slice(1)===k){o.classList.add('done');b.classList.add('done');sfx('ok');if(++Q.got===q.opts.length)answer(!Q.err,Q.err?`<p>Con nối sai ${Q.err} lần.</p>`:'')}
+  else{Q.err++;if(!Q.miss.includes(q.opts[+k]))Q.miss.push(q.opts[+k]);sfx('bad');for(const z of [o,b]){z.classList.remove('shake');void z.offsetWidth;z.classList.add('shake')}}return}
+ if(b.classList.contains('tile')){if(Q.noclick){Q.noclick=0;return}if(Q.done)return;$(b.parentNode.id==='cbank'?'#cline':'#cbank').appendChild(b);sfx('tap');return}
+ if(a==='ssay')return speak(x.s,{slow:1});
+ if(a==='creset'){if(!Q.done)$$('#cline .tile').forEach(t=>$('#cbank').appendChild(t));return}
+ if(a==='ccheck'){if(Q.done)return;if($('#cbank').children.length)return toast('Con đưa hết các từ vào câu nhé');
+  const ts=$$('#cline .tile'),said=ts.map(t=>t.textContent),ok=said.join(' ').toLowerCase()===q.toks.join(' ').toLowerCase();
+  ts.forEach((t,i)=>t.classList.add(t.textContent.toLowerCase()===(q.toks[i]||'').toLowerCase()?'ok':'bad'));
+  answer(ok,ok?'':`<p>Con ghép: ${esc(said.join(' '))}</p>`);return}
  if(b.id==='qnext'){Q.i++;Q.i>=Q.qs.length?finish():renderQ();return}
  if(b.dataset.k!==undefined){if(Q.done)return;const o=q.opts[+b.dataset.k],ok=o.w===x.w;b.classList.add(ok?'right':'wrong');if(!ok)$$('#qbox .op')[q.opts.indexOf(x)].classList.add('right');answer(ok,'');return}
  if(a==='say')speak(x.w);else if(a==='slow')speak(x.w,{slow:1});
@@ -742,6 +786,15 @@ $('#qbox').onclick=e=>{const b=e.target.closest('button');if(!b||!Q)return;const
  else if(a==='self'){if(Q.done)return;speak(x.w);$('#qheard').className='';$('#qheard').innerHTML=`<p>Mẫu: <b>${esc(x.w)}</b> <span class="ipa">${x.ipa}</span></p><p>Con nói có giống thầy không?</p><div class="row"><button data-q="sy">✓ Giống rồi</button><button class="ghost" data-q="sn">✗ Chưa giống</button></div>`}
  else if(a==='sy'||a==='sn')answer(a==='sy','');
 };
+
+{let d=null;const qb=$('#qbox');
+ qb.addEventListener('pointerdown',e=>{const t=e.target.closest('.tile');if(!t||!Q||Q.done)return;d={t,x:e.clientX,y:e.clientY,on:false};t.setPointerCapture(e.pointerId)});
+ qb.addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(!d.on&&Math.hypot(dx,dy)<8)return;d.on=true;d.t.classList.add('drag');d.t.style.transform=`translate(${dx}px,${dy}px)`});
+ const up=e=>{if(!d)return;const {t,on}=d;d=null;t.classList.remove('drag');t.style.transform='';if(!on)return;Q.noclick=1;setTimeout(()=>Q&&(Q.noclick=0),300);
+  t.style.visibility='hidden';const el=document.elementFromPoint(e.clientX,e.clientY);t.style.visibility='';const box=el&&el.closest('#cline,#cbank');if(!box)return;
+  let ref=null;for(const c of box.children){if(c===t)continue;const r=c.getBoundingClientRect();if(e.clientY<r.top||(e.clientY<=r.bottom&&e.clientX<r.left+r.width/2)){ref=c;break}}
+  box.insertBefore(t,ref);sfx('tap')};
+ qb.addEventListener('pointerup',up);qb.addEventListener('pointercancel',up)}
 
 // ---------- PHÁT ÂM ----------
 $('#abc').innerHTML=ABC.map(([L,nm,sd,w,e,v])=>`<button class="abc" data-l="${L}" data-w="${w}" data-v="${v}"><b>${L}${L.toLowerCase()}</b><span class="e">${e}</span><span>${w}</span><small>tên ${nm} · âm ${sd}</small><small>${v}</small></button>`).join('');
@@ -828,7 +881,7 @@ $('#me').onclick=e=>{if(e.target.closest('#chg'))openIntro()};
 
 // ---------- LỊCH HỌC TỰ ĐỘNG ----------
 const DOW=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'];
-const KN={l:['📘','Học 5 từ mới'],r:['🔁','Ôn tập'],tuan:['📝','Kiểm tra tuần'],thang:['🏅','Kiểm tra tháng']};
+const KN={l:['📘','Học từ mới'],r:['🔁','Ôn tập'],tuan:['📝','Kiểm tra tuần'],thang:['🏅','Kiểm tra tháng']};
 const addD=(d,n)=>{d=new Date(d);d.setDate(d.getDate()+n);return d};
 // ngày kiểm tra cuối cùng của tháng = kiểm tra tháng, các ngày kiểm tra khác = kiểm tra tuần
 const testOf=d=>d.getDay()!==+S.plan.testDay?'':addD(d,7).getMonth()!==d.getMonth()?'thang':'tuan';
@@ -839,13 +892,13 @@ const poolFor=days=>{const lim=fmt(addD(new Date(),-days));let p=ALL.filter(x=>t
 function runTask(k,kday){
  if(k==='l')return lessonStart((TOPICS.find(t=>t.words.some(x=>!S.learned[x.w]))||TOPICS[0]).id);
  const p=poolFor(k==='thang'?31:7),tids=[...new Set(p.map(x=>x.t))];
- if(k==='r')return startQuiz(tids,['nghe','viet'],3,'',p,'r',kday);
- startQuiz(tids,['nghe','noi','doc','viet'],k==='thang'?5:3,'',p,k,kday)}
+ if(k==='r')return startQuiz(tids,['nghe','match','cau','viet'],3,'',p,'r',kday);
+ startQuiz(tids,['nghe','noi','doc','viet','match','cau'],k==='thang'?4:3,'',p,k,kday)}
 function nextTest(){for(let i=0;i<40;i++){const d=addD(new Date(),i);if(testOf(d)&&!(i===0&&dayDone(d)))return [d,i]}}
 // chỉ tính từ ngày con bắt đầu dùng app
 const since=()=>S.days[0]||today();
 function missedTest(){for(let i=1;i<7;i++){const d=addD(new Date(),-i),k=testOf(d);if(k&&fmt(d)>=since()&&(S.done[fmt(d)]||{})[k]==null)return [d,k]}}
-function renderPlan(){
+function renderPlan(){KN.l[1]=`Học ${NW()} từ mới`;
  const now=new Date(),td=fmt(now),x=S.done[td]||{},P=S.plan,mon=addD(now,-((now.getDay()+6)%7)),[nd,ni]=nextTest(),miss=missedTest();
  const btn=(k,kday)=>{const v=(S.done[kday||td]||{})[k];return `<button class="${v!=null?'soft':''}" data-task="${k}" data-kday="${kday||''}" type="button"><span class="e">${KN[k][0]}</span> ${KN[k][1]}${v!=null?` ✓ ${fsc(v)} điểm`:''}</button>`};
  $('#plan').innerHTML=`<h3>📅 Hôm nay thầy giao (${DOW[now.getDay()]} ${now.getDate()}/${now.getMonth()+1})</h3>
@@ -853,7 +906,7 @@ function renderPlan(){
  <p class="mute">⏰ Kiểm tra định kỳ tiếp theo: <b>${KN[testOf(nd)][1]} ${DOW[nd.getDay()]} ${nd.getDate()}/${nd.getMonth()+1} lúc ${P.time}</b>${ni?` (còn ${ni} ngày)`:' (hôm nay)'}. Giờ học hằng ngày: ${P.time}.</p>
  <div class="week">${[0,1,2,3,4,5,6].map(i=>{const d=addD(mon,i),k=fmt(d),ok=dayDone(d),past=k<td&&k>=since();return `<div class="${k===td?'td ':''}${ok?'ok':past?'miss':''}"><span>${DOW[d.getDay()].replace('Thứ ','T').replace('Chủ nhật','CN')}</span><b class="e">${ok?'✅':testOf(d)?KN[testOf(d)][0]:'📘'}</b><span>${d.getDate()}/${d.getMonth()+1}</span></div>`}).join('')}</div>
  <details><summary>⚙️ Đặt giờ học và nhắc lịch trên điện thoại</summary>
- <div class="row"><label>Giờ học <input type="time" id="ptime" value="${P.time}"></label><label>Ngày kiểm tra <select id="pday">${DOW.map((n,i)=>`<option value="${i}"${i==P.testDay?' selected':''}>${n}</option>`).join('')}</select></label></div>
+ <div class="row"><label>Giờ học <input type="time" id="ptime" value="${P.time}"></label><label>Số từ mỗi ngày <select id="pwords">${[5,10,15].map(n=>`<option${n===NW()?' selected':''}>${n}</option>`).join('')}</select></label><label>Ngày kiểm tra <select id="pday">${DOW.map((n,i)=>`<option value="${i}"${i==P.testDay?' selected':''}>${n}</option>`).join('')}</select></label></div>
  <div class="row"><a class="btn" id="pics" download="lich-hoc-tieng-anh.ics" href="${icsURL()}">📅 Thêm vào lịch điện thoại</a>${['hoc','tuan','thang'].map(k=>`<a class="btn soft" target="_blank" rel="noopener" href="${gcal(k)}">Google Lịch: ${k==='hoc'?'giờ học':KN[k][1].toLowerCase()}</a>`).join('')}</div>
  <p class="mute">Lịch có chuông báo trước 10 phút: học mỗi ngày, kiểm tra tuần vào ${DOW[P.testDay]}, kiểm tra tháng vào ${DOW[P.testDay]} cuối tháng. iPhone: bấm “Thêm vào lịch điện thoại”. Android: bấm các nút Google Lịch.</p></details>`;
  const nm=S.name?S.name+' ơi, h':'H',left=tasksOf(now).filter(k=>x[k]==null);
@@ -873,7 +926,7 @@ function icsURL(){const E=evs(),st=icsT(new Date());
 function gcal(k){const [d,sum,rr,url]=evs()[k],e=new Date(+d+20*60000);
  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(sum)+'&dates='+icsT(d)+'/'+icsT(e)+'&ctz='+encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)+'&recur='+encodeURIComponent(rr)+'&details='+encodeURIComponent('Mở app: '+url)}
 $('#plan').onclick=e=>{const b=e.target.closest('[data-task]');if(b)runTask(b.dataset.task,b.dataset.kday||undefined)};
-$('#plan').onchange=e=>{if(e.target.id==='ptime'&&e.target.value)S.plan.time=e.target.value;else if(e.target.id==='pday')S.plan.testDay=+e.target.value;else return;save();renderPlan();$('#plan details').open=true};
+$('#plan').onchange=e=>{if(e.target.id==='ptime'&&e.target.value)S.plan.time=e.target.value;else if(e.target.id==='pday')S.plan.testDay=+e.target.value;else if(e.target.id==='pwords'){S.plan.words=+e.target.value;$('#lmore')&&($('#lmore').textContent=`Học ${NW()} từ tiếp`)}else return;save();renderPlan();$('#plan details').open=true};
 // trang đang mở mà tới giờ học thì thầy nhắc
 setInterval(()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');if(hm===S.plan.time&&!dayDone(d)){sfx('star');toast('⏰ Tới giờ học rồi! Con mở mục “Hôm nay thầy giao” nhé.')}},60000);
 var PLAN_OK=true;
