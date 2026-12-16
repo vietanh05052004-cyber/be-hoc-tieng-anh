@@ -97,6 +97,7 @@ nav{position:sticky;top:0;z-index:5;background:var(--navy);padding:8px max(4vw,1
 .ex{font-style:italic;color:var(--mute);font-size:15px}
 .acts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:6px}
 .acts button{background:var(--soft);color:var(--ink);padding:6px 10px;min-width:44px}
+.teach button[aria-pressed=true]{background:var(--sun);border-color:var(--sunk)}.teach button:disabled{opacity:.5}
 .acts button[aria-pressed=true]{background:var(--ok);color:#fff}
 button.rec{background:var(--coral)!important;color:#fff!important;animation:pulse 1s infinite}
 @keyframes pulse{50%{transform:scale(1.08)}}
@@ -187,6 +188,7 @@ legend{font-weight:800;margin-bottom:6px}
 .big3{font-size:clamp(20px,3vw,26px);font-weight:800}
 .wrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:2px dashed var(--line)}
 .wrow button{flex:none}
+.gf{font-weight:800;color:var(--navy);background:var(--soft);border-radius:12px;padding:8px 12px}
 .errs{padding-left:20px}.errs li{margin:6px 0}
 #prev{max-width:min(100%,360px);border-radius:16px;margin-top:8px;display:block}
 .status{font-weight:800}
@@ -198,7 +200,7 @@ legend{font-weight:800;margin-bottom:6px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:16px;font-weight:800;z-index:9;max-width:90vw;text-align:center}
 @media(max-width:700px){
  nav{position:fixed;top:auto;bottom:0;left:0;right:0;z-index:15;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px #0003}
- .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:visible}
+ .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;overflow:visible}
  .tabs a{flex-direction:column;gap:2px;padding:4px 2px;border-radius:16px;font-size:12px;line-height:1.15;text-align:center;min-height:56px;justify-content:center}
  .tabs .ni{font-size:24px}.tabs .nl{display:none}.tabs .ns{display:inline}
  body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
@@ -247,6 +249,8 @@ legend{font-weight:800;margin-bottom:6px}
    <div class="stats" id="stats"></div>
    <div class="bubble"><span class="e">🦁</span><span id="goal">Hôm nay con học 5 từ mới và làm 1 bài kiểm tra nhé!</span><button class="soft" id="hello" type="button">🔊 Nghe thầy chào</button></div>
    <p class="stk e" id="stk" aria-label="Bộ sticker"></p>
+   <div class="row teach" role="group" aria-label="Chọn người dạy"><button type="button" class="soft" data-t="thay">👨 Thầy Leo dạy</button><button type="button" class="soft" data-t="co">👩 Cô Mia dạy</button></div>
+   <p class="mute teach" id="tnote" hidden>Máy này chưa có giọng nam tiếng Việt nên chưa chọn được thầy Leo. Mở trang bằng Microsoft Edge (có giọng nam NamMinh), hoặc cài giọng tiếng Việt cho Windows (giọng An) là chọn được.</p>
    <details class="vset">
     <summary>🔊 Giọng đọc của thầy</summary>
     <label>Giọng <select id="vsel" aria-label="Chọn giọng đọc"></select></label>
@@ -299,6 +303,7 @@ legend{font-weight:800;margin-bottom:6px}
  <a href="#bai" data-tab="bai"><span class="ni e">✏️</span><span class="nl">Bài tập & kiểm tra</span><span class="ns">Bài tập</span></a>
  <a href="#phat-am" data-tab="phat-am"><span class="ni e">🔤</span><span class="nl">Phát âm</span><span class="ns">Phát âm</span></a>
  <a href="#dich" data-tab="dich"><span class="ni e">🌐</span><span class="nl">Dịch & sửa lỗi</span><span class="ns">Dịch</span></a>
+ <a href="#ngu-phap" data-tab="ngu-phap"><span class="ni e">📐</span><span class="nl">Ngữ pháp</span><span class="ns">Ngữ pháp</span></a>
 </div></nav>
 
 <main>
@@ -366,6 +371,12 @@ legend{font-weight:800;margin-bottom:6px}
  <img id="prev" alt="Ảnh con vừa chọn" hidden>
  <div id="out"></div>
 </div></section>
+
+<section class="band" id="t-ngu-phap" hidden><div class="wrap">
+ <h2>Cấu trúc ngữ pháp</h2>
+ <p class="mute">17 cấu trúc tiếng Anh tiểu học, từ dễ đến khó. Bấm 🔊 để thầy giảng và đọc ví dụ. Khi con viết sai, mục Dịch sẽ chỉ con xem cấu trúc nào.</p>
+ <div class="tipg" id="gram"></div>
+</div></section>
 </main>
 
 <footer class="foot band"><div class="wrap">
@@ -391,7 +402,7 @@ legend{font-weight:800;margin-bottom:6px}
  </div>
  <div>
   <h3>Nói và dịch bằng AI</h3>
-  <p>Nút 🎤 chấm phát âm chạy ở bản trang web riêng trên Chrome, Edge, Safari (máy hỏi dùng micro thì bấm Cho phép; iPhone cần bật Đọc chính tả). Dịch AI và đọc ảnh chỉ có khi mở bằng link Claude. Thiếu phần nào thì trang tự chuyển sang tự chấm và từ điển có sẵn.</p>
+  <p>Nút 🎤 chấm phát âm chạy ở bản trang web riêng trên Chrome, Edge, Safari (máy hỏi dùng micro thì bấm Cho phép; iPhone cần bật Đọc chính tả). Mục Dịch dùng Google Dịch, từ điển và đọc chữ trong ảnh ngay trên máy; mở bằng link Claude thì có thêm AI dịch hay hơn. Thiếu phần nào thì trang tự chuyển sang tự chấm và từ điển có sẵn.</p>
   <p>Tiến độ, sao, sticker lưu ngay trên máy của em.</p>
  </div>
 </div></footer>
@@ -506,40 +517,55 @@ const synth=window.speechSynthesis;
 const MALE=/\b(guy|andrew|brian|christopher|eric|roger|steffan|davis|jason|tony|david|mark|george|ryan|thomas|william|liam|daniel|alex|fred|aaron|arthur|oliver|james|connor|mitchell|prabhat|luke|wayne|gordon|reed|iom|iol|tpd|male)\b/i;
 const MOBILE=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const FEMALE=/(female|zira|aria|jenny|samantha|susan|hazel|libby|sonia|emma|\bava\b|michelle|\bana\b|karen|moira|tessa|victoria|google us english|hoaimy|linh)/i;
-let VO=[];
-const vscore=v=>(MALE.test(v.name)?10:0)-(FEMALE.test(v.name)?10:0)+(/natural|online|neural/i.test(v.name)?3:0)+(/en-US/i.test(v.lang)?2:/en-GB/i.test(v.lang)?1:0);
+let VO=[],TEA='thay';
+const maleVi=()=>VO.some(v=>/^vi/i.test(v.lang)&&VIM.test(v.name));
+// máy chưa có giọng nam tiếng Việt thì chưa dạy bằng thầy được: dùng cô, không trộn hai giọng
+const teaOf=()=>S.teacher==='co'||(VO.length&&!maleVi())?'co':'thay';
+const TC=t=>TEA==='co'&&typeof t==='string'?t.replace(/Thầy/g,'Cô').replace(/thầy/g,'cô').replace(/Leo/g,'Mia'):t;
+const fixT=n=>{if(n.parentElement&&n.parentElement.closest('.teach'))return;const v=TC(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v};
+function teachText(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);for(let n;(n=w.nextNode());)fixT(n)}
+new MutationObserver(ms=>{if(TEA!=='co')return;for(const m of ms){if(m.type==='characterData')fixT(m.target);else m.addedNodes.forEach(n=>n.nodeType===3?fixT(n):n.nodeType===1&&teachText(n))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+const okEn=v=>TEA==='co'?!MALE.test(v.name):!FEMALE.test(v.name);
+const vscore=v=>((MALE.test(v.name)?10:0)-(FEMALE.test(v.name)?10:0))*(TEA==='co'?-1:1)+(/natural|online|neural/i.test(v.name)?3:0)+(/en-US/i.test(v.lang)?2:/en-GB/i.test(v.lang)?1:0);
 const enVoices=()=>VO.filter(v=>/^en/i.test(v.lang)).sort((a,b)=>vscore(b)-vscore(a));
-const enVoice=()=>VO.find(v=>v.name===S.voice)||enVoices()[0];
+const enVoice=()=>VO.find(v=>v.name===S.voice&&okEn(v))||enVoices()[0];
 const VIM=/namminh|\ban\b/i;
-const viVoices=()=>VO.filter(v=>/^vi/i.test(v.lang)).sort((a,b)=>(VIM.test(b.name)?1:0)-(VIM.test(a.name)?1:0));
-const viVoice=()=>VO.find(v=>v.name===S.vvoice&&/^vi/i.test(v.lang))||viVoices()[0];
-const VI_HELP='mở trang bằng Microsoft Edge (có sẵn giọng NamMinh). Hoặc trên Windows vào Cài đặt → Thời gian và ngôn ngữ → Ngôn ngữ và vùng → thêm Tiếng Việt, tích tải Giọng nói (giọng An). Điện thoại Android: Cài đặt → Chuyển văn bản thành giọng nói → tải giọng Tiếng Việt.';
+const viVoices=()=>VO.filter(v=>/^vi/i.test(v.lang)&&(TEA==='co'?!VIM.test(v.name):VIM.test(v.name)));
+const viVoice=()=>TEA==='co'&&S.vvoice==='online'?null:viVoices().find(v=>v.name===S.vvoice)||viVoices()[0];
+const VI_HELP='mở trang bằng Microsoft Edge (có sẵn giọng nam NamMinh). Hoặc trên Windows vào Cài đặt → Thời gian và ngôn ngữ → Ngôn ngữ và vùng → thêm Tiếng Việt, tích tải Giọng nói (giọng An). Điện thoại Android: Cài đặt → Chuyển văn bản thành giọng nói → tải giọng Tiếng Việt.';
 function loadVoices(){
  if(!synth){$('#vnote').textContent='Trình duyệt này không có giọng đọc. Con mở bằng Chrome hoặc Edge nhé.';return}
- VO=synth.getVoices();const en=enVoices(),cur=enVoice(),vv=viVoices(),cv=viVoice();
+ VO=synth.getVoices();const t=teaOf();if(t==='co'&&TEA!=='co'){TEA='co';teachText(document.body)}
+ $$('.teach button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.t===TEA);if(b.dataset.t==='thay')b.disabled=VO.length>0&&!maleVi()});$('#tnote').hidden=!(VO.length>0&&!maleVi());
+ const en0=enVoices(),en=en0.some(okEn)?en0.filter(okEn):en0,cur=enVoice(),vv=viVoices(),cv=viVoice();
  $('#vsel').innerHTML=en.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?' selected':''}>${MALE.test(v.name)?'👨 Nam · ':FEMALE.test(v.name)?'👩 Nữ · ':''}${esc(v.name)}</option>`).join('');
- $('#vvi').innerHTML=vv.length?vv.map(v=>`<option value="${esc(v.name)}"${cv&&v.name===cv.name?' selected':''}>${VIM.test(v.name)?'👨 Nam · ':'👩 Nữ · '}${esc(v.name)}</option>`).join(''):`<option value="">${MOBILE?'Giọng tiếng Việt của điện thoại':'🌐 Giọng online của Google (cần mạng)'}</option>`;
- $('#vnote').textContent=(en.some(v=>MALE.test(v.name))?'Tiếng Anh: đã chọn giọng nam.':'Tiếng Anh: máy chưa có giọng nam, thầy đọc giọng trầm.')+' '+(!vv.length?(MOBILE?'Tiếng Việt: dùng giọng tiếng Việt của điện thoại. Không nghe thấy thì tải giọng Tiếng Việt trong cài đặt máy. ':'Tiếng Việt: máy chưa có giọng nên thầy dùng giọng online của Google (giọng nữ, cần mạng). Muốn giọng nam: '+VI_HELP):vv.some(v=>VIM.test(v.name))?'Tiếng Việt: đã chọn giọng nam.':'Tiếng Việt: máy chỉ có giọng nữ. '+VI_HELP);
+ $('#vvi').innerHTML=vv.map(v=>`<option value="${esc(v.name)}"${cv&&v.name===cv.name?' selected':''}>${VIM.test(v.name)?'👨 Nam · ':'👩 Nữ · '}${esc(v.name)}</option>`).join('')+(TEA==='co'?`<option value="online"${cv?'':' selected'}>🌐 Giọng online của Google (cần mạng)</option>`:'');
+ $('#vnote').textContent=TEA==='co'?'Cô Mia dạy bằng giọng nữ cả tiếng Anh và tiếng Việt'+(cv?'.':' (tiếng Việt dùng giọng online của Google, cần mạng).')+(maleVi()?'':' Máy này chưa có giọng nam tiếng Việt nên chưa chọn được thầy Leo. Muốn có thầy: '+VI_HELP+' iPhone hiện chỉ có giọng nữ tiếng Việt.'):'Thầy Leo dạy bằng giọng nam cả tiếng Anh và tiếng Việt.';
 }
 // t = lời thầy (đổi theo S.mode), vi = tiếng Việt luôn đọc, en = tiếng Anh
 function tp(p){if(!p||p[0]!=='t')return p;const en=p[3];
  if(S.mode==='vi'||(S.mode==='mix'&&(p[4]||!en)))return ['vi',p[1],p[2]];
  return en?['en',en,0,1]:null}
 // máy tính không có giọng Việt: đọc bằng giọng online của Google
-const viOnline=()=>!!synth&&VO.length>0&&!MOBILE&&!viVoice();
-let SAYID=0,AUD=null;
-const hush=()=>{SAYID++;if(synth)synth.cancel();if(AUD){AUD.pause();AUD=null}};
+const viOnline=()=>TEA==='co'&&!viVoice();
+let SAYID=0,PV=0;const VA=new Audio(); // một trình phát dùng lại: iPhone chỉ cho phát tiếp khi đã mở khóa bằng một lần bấm
+const hush=()=>{SAYID++;PV++;if(synth)synth.cancel();VA.pause()};
 const viChunks=t=>{const out=[];for(const s of (S.name?t.split(S.name).join('con'):t).split(/(?<=[.!?,:;])\s+/)){const l=out.length-1;if(l>=0&&out[l].length+s.length<180)out[l]+=' '+s;else out.push(s.slice(0,190))}return out.filter(Boolean)};
-const playVi=t=>new Promise(r=>{const a=AUD=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q='+encodeURIComponent(t));a.playbackRate=Math.max(.8,Math.min(1.2,S.rate+.15));a.onended=a.onerror=r;a.play().catch(r)});
+// translate.googleapis.com nhanh (0,5 s); translate.google.com có mạng chậm tới 7 s nên chỉ để dự phòng
+const TTS=['https://translate.googleapis.com/translate_tts?client=gtx&ie=UTF-8&tl=vi&q=','https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q='];
+const playUrl=u=>new Promise(r=>{const my=++PV;let tm;const done=v=>{clearTimeout(tm);if(my===PV)VA.onended=VA.onerror=VA.onplaying=null;r(v)};
+ tm=setTimeout(()=>done(0),6000);VA.onplaying=()=>clearTimeout(tm);VA.onended=()=>done(1);VA.onerror=()=>done(0);
+ VA.src=u;VA.defaultPlaybackRate=VA.playbackRate=Math.max(.8,Math.min(1.2,S.rate+.15));VA.play().catch(()=>done(0))});
+const playVi=async t=>{const id=SAYID;for(const b of TTS){if(id!==SAYID||await playUrl(b+encodeURIComponent(t)))return}};
 function utter(text,lang,slow){
  if(!synth||!text)return null;
  const u=new SpeechSynthesisUtterance(text);
- if(lang==='vi'){const v=viVoice();if(v){u.voice=v;u.lang=v.lang}else if(VO.length&&!MOBILE)return null;else u.lang='vi-VN';u.rate=Math.max(.8,Math.min(1.1,S.rate+.1))}
- else{const v=enVoice();u.lang=v?v.lang:'en-US';if(v)u.voice=v;if(!v||!MALE.test(v.name))u.pitch=.75;u.rate=S.rate}
+ if(lang==='vi'){const v=viVoice();if(!v)return null;u.voice=v;u.lang=v.lang;u.rate=Math.max(.8,Math.min(1.1,S.rate+.1))}
+ else{const v=enVoice();u.lang=v?v.lang:'en-US';if(v)u.voice=v;if(TEA==='co'){if(v&&MALE.test(v.name))u.pitch=1.3}else if(!v||!MALE.test(v.name))u.pitch=.75;u.rate=S.rate}
  if(slow)u.rate=.55;return u;
 }
 function say(parts,keep){if(!synth){toast('Máy này chưa có giọng đọc');return null}if(!keep)hush();
- const ps=parts.map(p=>typeof p==='function'?p:tp(p)).filter(Boolean),id=SAYID;let last=null,pend=null;
+ const ps=parts.map(p=>typeof p==='function'?p:tp(p)).filter(Boolean).map(p=>typeof p==='function'?p:[p[0],TC(p[1]),...p.slice(2)]),id=SAYID;let last=null,pend=null;
  if(!ps.some(p=>p[0]==='vi')||!viOnline()){for(const p of ps){if(typeof p==='function'){pend=p;continue}const u=utter(p[1],p[0],p[2]);if(u){if(pend){u.onstart=pend;pend=null}synth.speak(u);last=u}}return last}
  (async()=>{for(const p of ps){if(id!==SAYID)return;if(typeof p==='function'){p();continue}
   if(p[0]==='vi'){for(const c of viChunks(p[1])){if(id!==SAYID)return;await playVi(c)}}
@@ -551,7 +577,8 @@ $('#vrate').value=S.rate;
 $('#vrate').oninput=e=>{S.rate=+e.target.value;save()};
 $('#vsel').onchange=e=>{S.voice=e.target.value;save();speak('Hello! I am your teacher.')};
 const HELLO=()=>[T(`Chào ${S.name||'con'}! Thầy là thầy Leo. Hôm nay mình cùng học tiếng Anh nhé. Con bấm vào hình để nghe thầy đọc nha.`,"I'm teacher Leo. Tap a picture to hear me read."),['en',`Hello${S.name?', '+S.name:''}! Let's learn English together!`]];
-$('#vtest').onclick=()=>say(HELLO());$('#hello').onclick=()=>say(HELLO());
+$('#vtest').onclick=()=>say(HELLO());
+$$('.teach button').forEach(b=>b.onclick=()=>{if(b.dataset.t===TEA)return say(HELLO());S.teacher=b.dataset.t;S.voice=S.vvoice='';save();location.reload()});$('#hello').onclick=()=>say(HELLO());
 $('#vvi').onchange=e=>{S.vvoice=e.target.value;save();say([['vi','Chào con, thầy là thầy Leo.']])};
 $$('.vmode').forEach(el=>{el.value=S.mode;el.onchange=e=>{S.mode=e.target.value;$$('.vmode').forEach(o=>o.value=S.mode);save();say(HELLO())}});
 
@@ -801,22 +828,82 @@ $('#abc').innerHTML=ABC.map(([L,nm,sd,w,e,v])=>`<button class="abc" data-l="${L}
 $('#abc').onclick=e=>{const b=e.target.closest('.abc');if(b)say([T('Chữ','Letter'),['en',b.dataset.l+'.'],T('như trong từ','as in'),['en',b.dataset.w],T(b.dataset.v),['en',`${b.dataset.l} is for ${b.dataset.w}.`]])};
 $('#tipl').innerHTML=TIPS.map(t=>`<div class="box"><h3>${t.n}</h3><p>${t.t}</p><div class="row"><button data-seq="${seq([T(t.t),...t.ex.map(w=>['en',w])])}">🔊 Thầy giảng</button>${t.ex.map(w=>`<button class="soft" data-say="${w}">🔊 ${w}</button>`).join('')}</div></div>`).join('');
 
+// ---------- NGỮ PHÁP ----------
+const GRAM=[
+['to-be','1. Động từ to be: am, is, are','I am · He / She / It is · You / We / They are','Dùng để nói ai là ai, ở đâu, thế nào. I đi với am. He, she, it hoặc một người, một vật đi với is. You, we, they hoặc nhiều người đi với are.',[['I am a student.','Mình là học sinh.'],['She is happy.','Bạn ấy đang vui.'],['They are my friends.','Họ là bạn của mình.']]],
+['be-hoi','2. Câu phủ định và câu hỏi với to be','is not = isn\'t · are not = aren\'t · Is she…? Yes, she is. / No, she isn\'t.','Muốn nói không phải thì thêm not sau am, is, are. Muốn hỏi thì đưa am, is, are lên đầu câu.',[['He is not tall.','Bạn ấy không cao.'],['Are you hungry?','Con có đói không?'],['Is it a cat? Yes, it is.','Đó có phải con mèo không? Phải.']]],
+['hien-tai-don','3. Thì hiện tại đơn: việc làm hằng ngày','I / You / We / They play · He / She / It plays','Nói thói quen, việc lặp lại. He, she, it thì động từ thêm s. Từ tận cùng o, ch, sh, s, x thì thêm es: goes, watches. Have đổi thành has.',[['I play football every day.','Mình chơi bóng đá mỗi ngày.'],['She goes to school by bike.','Bạn ấy đi học bằng xe đạp.'],['He has a red ball.','Bạn ấy có một quả bóng đỏ.']]],
+['do-does','4. Hỏi và phủ định với do, does','Do you like…? · Does he like…? · I don\'t… · She doesn\'t…','Sau do, does, don\'t, doesn\'t thì động từ để nguyên, không thêm s. He, she, it dùng does và doesn\'t.',[['Do you like milk? Yes, I do.','Con có thích sữa không? Có ạ.'],['Does she play chess?','Bạn ấy có chơi cờ vua không?'],['He doesn\'t like carrots.','Bạn ấy không thích cà rốt.']]],
+['tiep-dien','5. Thì hiện tại tiếp diễn: đang làm gì','am / is / are + động từ thêm ing','Nói việc đang xảy ra lúc này. Từ tận cùng e thì bỏ e rồi thêm ing: make thành making. Run thành running.',[['I am reading a book.','Mình đang đọc sách.'],['She is dancing.','Bạn ấy đang nhảy.'],['What are you doing?','Con đang làm gì thế?']]],
+['can','6. Can: có thể, biết làm','can + động từ nguyên · can\'t = cannot','Sau can thì động từ để nguyên với mọi người. She can swim, không viết she can swims.',[['I can swim.','Mình biết bơi.'],['Can you ride a bike?','Con biết đi xe đạp không?'],['A fish can\'t fly.','Con cá không biết bay.']]],
+['there','7. There is, there are: có cái gì ở đâu','There is + một vật · There are + nhiều vật','Một vật thì dùng there is. Hai vật trở lên thì dùng there are.',[['There is a cat on the bed.','Có một con mèo trên giường.'],['There are three apples.','Có ba quả táo.'],['Is there a park near here?','Gần đây có công viên không?']]],
+['a-an','8. A, an và the','a + phụ âm · an + a, e, i, o, u · the + vật đã nói tới','A và an nghĩa là một. Trước âm a, e, i, o, u thì dùng an. The dùng cho vật mà cả hai người đều biết là cái nào.',[['a dog, an apple, an egg','một con chó, một quả táo, một quả trứng'],['I have a cat. The cat is white.','Mình có một con mèo. Con mèo đó màu trắng.']]],
+['so-nhieu','9. Danh từ số nhiều','cat → cats · box → boxes · child → children · foot → feet · mouse → mice','Từ hai trở lên thì danh từ thêm s. Tận cùng s, x, ch, sh thì thêm es. Có vài từ đặc biệt phải học thuộc.',[['two dogs','hai con chó'],['three boxes','ba cái hộp'],['many children','nhiều bạn nhỏ']]],
+['so-huu','10. Của ai: my, your, his, her','my · your · his · her · our · their · tên + \'s','My là của mình, your là của bạn, his là của bạn trai, her là của bạn gái. Muốn nói của Tom thì viết Tom\'s.',[['This is my bag.','Đây là cặp của mình.'],['Her name is Lily.','Tên bạn ấy là Lily.'],['This is Tom\'s book.','Đây là sách của Tom.']]],
+['gioi-tu','11. Giới từ vị trí: in, on, under','in: trong · on: trên · under: dưới · next to: bên cạnh · behind: phía sau','Dùng để nói đồ vật ở đâu. On là ở trên và chạm vào mặt đồ vật.',[['The ball is under the table.','Quả bóng ở dưới gầm bàn.'],['The book is on the desk.','Quyển sách ở trên bàn học.'],['The cat is in the box.','Con mèo ở trong hộp.']]],
+['tu-hoi','12. Từ để hỏi','What: gì · Where: ở đâu · Who: ai · When: khi nào · Why: tại sao · How: thế nào · How many: bao nhiêu','Từ để hỏi đứng đầu câu, sau đó là am, is, are hoặc do, does.',[['What is your name?','Con tên là gì?'],['Where is my pen?','Bút của mình đâu rồi?'],['How many cats are there?','Có bao nhiêu con mèo?']]],
+['qua-khu','13. Thì quá khứ đơn: việc đã xảy ra','động từ + ed · go → went · eat → ate · see → saw · was / were · didn\'t + động từ nguyên','Nói chuyện hôm qua, tuần trước. Phần lớn động từ thêm ed, vài từ đặc biệt phải học thuộc. Am, is đổi thành was. Are đổi thành were.',[['I played with my friend yesterday.','Hôm qua mình chơi với bạn.'],['We went to the zoo.','Cả nhà mình đã đi sở thú.'],['She didn\'t eat breakfast.','Bạn ấy đã không ăn sáng.']]],
+['tuong-lai','14. Tương lai: will và going to','will + động từ nguyên · am / is / are going to + động từ nguyên','Will dùng khi quyết định ngay lúc nói hoặc đoán trước. Going to dùng cho việc đã định sẵn.',[['I will help you.','Mình sẽ giúp bạn.'],['We are going to visit Grandma.','Cả nhà mình sẽ đi thăm bà.'],['It will rain tomorrow.','Ngày mai trời sẽ mưa.']]],
+['like-ing','15. Thích làm gì: like + ing','like / love / enjoy + động từ thêm ing · would like to + động từ nguyên','Sau like, love, enjoy thì động từ thêm ing. Would like to nghĩa là muốn, lịch sự hơn want.',[['I like swimming.','Mình thích bơi.'],['She loves drawing.','Bạn ấy rất thích vẽ.'],['I would like to drink some water.','Mình muốn uống chút nước.']]],
+['so-sanh','16. So sánh hơn, so sánh nhất','tall → taller than → the tallest · beautiful → more beautiful → the most beautiful','Từ ngắn thêm er để so sánh hơn, thêm est để nói nhất. Từ dài thì dùng more và most. Đặc biệt: good, better, best.',[['An elephant is bigger than a dog.','Con voi to hơn con chó.'],['He is the tallest in my class.','Bạn ấy cao nhất lớp mình.'],['This flower is more beautiful.','Bông hoa này đẹp hơn.']]],
+['menh-lenh','17. Câu mệnh lệnh và rủ rê','Động từ nguyên…: Sit down. · Don\'t + động từ: Don\'t run. · Let\'s + động từ: Let\'s play!','Muốn bảo ai làm gì thì bắt đầu câu bằng động từ. Muốn cấm thì dùng don\'t. Muốn rủ cùng làm thì dùng let\'s.',[['Open your book, please.','Con mở sách ra nhé.'],['Don\'t run in the classroom.','Không chạy trong lớp học.'],['Let\'s sing a song!','Mình cùng hát một bài nhé!']]]];
+$('#gram').innerHTML=GRAM.map(([id,n,f,t,ex])=>`<div class="box" id="g-${id}"><h3>${esc(n)}</h3><p class="gf">${esc(f)}</p><p>${esc(t)}</p>${ex.map(([en,vi])=>`<div class="wrow"><button class="soft" data-seq="${seq([['en',en],T(vi)])}" aria-label="Nghe">🔊</button><div><b>${esc(en)}</b><br><small>${esc(vi)}</small></div></div>`).join('')}<div class="row"><button data-seq="${seq([T(n.replace(/^\d+\. /,'')+'. '+t),...ex.flatMap(([en,vi])=>[['en',en],T(vi)])])}">🔊 Thầy giảng</button></div></div>`).join('');
+
 // ---------- DỊCH & SỬA LỖI ----------
 let PHOTO=null;
 const FUNC='i you he she it we they me him her us them my your his its our their a an the this that these those is am are was were be have has had do does did can will not no yes and or but to in on at of for with from by up down what where who how why when which there here like love want go see look please thank thanks hello hi bye very big small good bad old new name years year mom dad nice meet help fine ok okay i\'m it\'s what\'s don\'t can\'t let\'s too also all some many much one more every day today'.split(' ');
 const KNOWN=new Set([...FUNC,...ALL.flatMap(x=>norm(x.w).split(' ')),...ALL.flatMap(x=>norm(x.s).split(' '))]);
 const VI_RE=/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
+const GT=(q,tl,sl='auto',bd)=>fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&hl=vi&dt=t${bd?'&dt=bd':''}&dj=1`,{method:'POST',body:new URLSearchParams({q})}).then(r=>r.ok?r.json():Promise.reject(r.status));
+const gtx=d=>(d.sentences||[]).map(x=>x.trans||'').join('').trim();
+// lỗi hay gặp của LanguageTool → lời giải thích cho trẻ + cấu trúc ngữ pháp liên quan
+const LTV=[[/HE_VERB_AGR|3SG|SINGULAR_VERB|AGREEMENT|SVA|PRP_VBZ/,'Sau he, she, it hoặc một người, một vật thì động từ thêm s hoặc es: she goes, he has.','hien-tai-don'],
+ [/BASE_FORM|NON3PRS|MD_BASEFORM|DID_BASEFORM|TO_NON_BASE|CAN_/,'Sau I, you, we, they, và sau can, do, did, to thì động từ để nguyên, không thêm s.','do-does'],
+ [/EVERY_EACH/,'Sau every, each thì danh từ để số ít: every day, each book.','so-nhieu'],
+ [/A_VS_AN|EN_A_VS_AN/,'Trước từ bắt đầu bằng âm a, e, i, o, u thì dùng an, còn lại dùng a.','a-an'],
+ [/I_LOWERCASE/,'Chữ I (nghĩa là tôi, mình) luôn viết hoa.',''],
+ [/UPPERCASE_SENTENCE_START/,'Chữ cái đầu câu phải viết hoa.',''],
+ [/MORFOLOGIK|SPELL|TYPO/,'Từ này viết sai chính tả.',''],
+ [/DT_NNS|CD_NN|MANY_NN|PLURAL/,'Từ hai trở lên thì danh từ thêm s: two cats, many books.','so-nhieu'],
+ [/BE_VBG|PROGRESSIVE|_ING/,'Đang làm gì thì dùng am, is, are cộng động từ thêm ing.','tiep-dien'],
+ [/THERE_/,'Một vật dùng there is, nhiều vật dùng there are.','there']];
+async function grammar(txt){
+ const d=await fetch('https://api.languagetool.org/v2/check',{method:'POST',body:new URLSearchParams({language:'en-US',text:txt})}).then(r=>r.ok?r.json():Promise.reject(r.status));
+ const ms=(d.matches||[]).filter(m=>m.replacements&&m.replacements.length);
+ const errs=ms.map(m=>{const id=m.rule.id,c=m.rule.category.id,hit=LTV.find(([re])=>re.test(id));
+  return {wrong:txt.substr(m.offset,m.length),right:m.replacements[0].value,why:hit?hit[1]:c==='PUNCTUATION'?'Lỗi dấu câu.':c==='CASING'?'Lỗi viết hoa.':c==='TYPOS'?'Từ này viết sai chính tả.':'',msg:m.message,g:hit?hit[2]:''}});
+ const need=errs.filter(e=>!e.why);
+ if(need.length)try{const v=gtx(await GT(need.map(e=>e.msg).join('\n'),'vi','en')).split('\n');need.forEach((e,i)=>e.why=v[i]||e.msg)}catch(_){need.forEach(e=>e.why=e.msg)}
+ let fixed=txt;for(const m of [...ms].sort((a,b)=>b.offset-a.offset))fixed=fixed.slice(0,m.offset)+m.replacements[0].value+fixed.slice(m.offset+m.length);
+ return {errs,fixed}}
+const IPA=w=>fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(w)).then(r=>r.ok?r.json():[]).then(d=>{const p=d[0]||{};return p.phonetic||((p.phonetics||[]).find(x=>x.text)||{}).text||''}).catch(()=>'');
+async function lookup(w){const k=ALL.find(x=>norm(x.w)===w),[d,ipa]=await Promise.all([GT(w,'vi','en',1).catch(()=>({})),k?k.ipa:IPA(w)]);
+ const pos=k?'':(d.dict||[]).slice(0,2).map(p=>p.pos+': '+(p.entry||[]).slice().sort((a,b)=>(b.score||0)-(a.score||0)).slice(0,3).map(e=>e.word).join(', ')).join(' · ');
+ return {en:w,ipa,vi:k?k.vi:gtx(d),tip:[pos,tipsFor(ipa).map(t=>t.n).join(', ')].filter(Boolean).join(' · ')}}
+let TESS=null;
+const ocr=async f=>{TESS=TESS||new Promise((r,j)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';x.onload=r;x.onerror=j;document.head.appendChild(x)});await TESS;
+ const {data}=await Tesseract.recognize(f,'eng+vie');
+ // bỏ chữ đọc không chắc (logo mờ, hình vẽ), giữ đoạn văn; "|" đứng riêng là chữ I
+ return (data.paragraphs||[]).map(p=>p.lines.map(l=>l.words.filter(w=>w.confidence>=60).map(w=>w.text).join(' ')).join(' ')).filter(x=>x.split(' ').length>1||/\w{3}/.test(x)).join('\n\n').replace(/(^|\s)\|(?=\s|$)/g,'$1I').replace(/- /g,'').trim()||data.text.trim()};
+// tiếng Việt khi hơn 1/5 số từ có dấu
+const isVi=t=>{const w=t.split(/\s+/).filter(Boolean);return w.filter(x=>VI_RE.test(x)).length>w.length/5};
+// không có AI: Google Dịch + từ điển + LanguageTool, cùng khuôn kết quả với AI
+async function online(txt){
+ const vi=isVi(txt),g=!vi&&!PHOTO?await grammar(txt).catch(()=>null):null; // sửa trước rồi dịch câu đúng
+ let d=await GT(g?g.fixed:txt,vi?'en':'vi');if(d.src===(vi?'en':'vi'))d=await GT(txt,vi?'vi':'en');const from=d.src==='en'?'en':'vi',tr=gtx(d),en=from==='en'?(g?g.fixed:txt):tr;
+ const words=await Promise.all([...new Set(norm(en).split(' ').filter(w=>w.length>2&&!FUNC.includes(w)))].slice(0,12).map(lookup));
+ return {source:txt,from,translation:tr,english:g?g.fixed:en,errors:g?g.errs:[],words,praise:g&&!g.errs.length?'Câu tiếng Anh của con viết đúng rồi, giỏi lắm!':''}}
 const wrow=(en,ipa,vi,tip)=>`<div class="wrow"><button class="soft" data-seq="${seq([['en',en],T('nghĩa là '+vi),T(tip)])}" aria-label="Nghe thầy giảng">🔊</button><div><b>${esc(en)}</b> <span class="ipa">${esc(ipa)}</span>: ${esc(vi)}${tip?`<br><small>${esc(tip)}</small>`:''}</div></div>`;
 function offline(txt){
  const vi=VI_RE.test(txt),to=vi?'en':'vi';let rows=[],sug=[];
  if(vi){const low=txt.toLowerCase();rows=ALL.filter(x=>x.vi.toLowerCase().split(/[,()]/).some(p=>{p=p.trim();return p.length>2&&low.includes(p)}))}
  else{const ws=' '+norm(txt)+' ';rows=ALL.filter(x=>ws.includes(' '+norm(x.w)+' '));
   for(const w of new Set(norm(txt).split(' ')))if(w.length>2&&!KNOWN.has(w)&&!KNOWN.has(w.replace(/s$/,''))){let best=null,bd=3;for(const k of KNOWN){const d=lev(w,k);if(d<bd&&k.length>2){bd=d;best=k}}if(best)sug.push([w,best])}}
- return `<div class="blk"><p class="mute">Đang dùng từ điển có sẵn của trang (chưa có AI). Muốn dịch cả câu, con bấm nút Google Dịch.</p>
+ return `<div class="blk">
  ${sug.length?`<h3>Có thể con viết sai</h3><ul class="errs">${sug.map(([a,b])=>`<li><span class="dl">${diffHTML(a,b)}</span>: có phải con định viết “<b>${esc(b)}</b>”? <button class="soft" data-say="${esc(b)}" aria-label="Nghe">🔊</button></li>`).join('')}</ul>`:''}
  ${rows.length?`<h3>Từ con đã học có trong câu</h3>${rows.map(x=>wrow(x.w,x.ipa,x.vi,tipsFor(x.ipa).map(t=>t.n).join(', '))).join('')}`:'<p>Thầy chưa tìm thấy từ nào trong từ điển của trang.</p>'}
  ${txt?`<div class="row"><a class="btn" href="https://translate.google.com/?sl=auto&tl=${to}&text=${encodeURIComponent(txt)}&op=translate" target="_blank" rel="noopener">Mở Google Dịch</a></div>`:''}
- ${PHOTO?'<p class="mute">Đọc chữ trong ảnh cần AI. Không có AI thì con dùng app Google Dịch, chọn Máy ảnh.</p>':''}</div>`;
+ </div>`;
 }
 const PROMPT=(txt,img)=>`Bạn là thầy giáo tiếng Anh hiền, dạy trẻ em Việt Nam 6–12 tuổi.
 Học sinh gửi ${img?'một ảnh (hãy đọc kỹ chữ trong ảnh) kèm ghi chú':'đoạn chữ'}: """${txt||'(không có ghi chú)'}"""
@@ -832,17 +919,21 @@ function aiHTML(r,src){
  return `${r.praise?`<div class="fb ok">🦁 ${esc(r.praise)}</div>`:''}
  ${PHOTO&&r.source?`<div class="blk"><h3>Chữ trong ảnh</h3><p>${esc(r.source)}</p></div>`:''}
  <div class="blk"><h3>Bản dịch</h3><p class="big3">${esc(r.translation)}</p><button class="soft" data-say="${esc(r.translation)}" data-lang="${from==='en'?'vi':'en'}">🔊 Nghe</button></div>
- ${from==='en'?(errs.length?`<div class="blk"><h3>Sửa lỗi sai</h3><ul class="errs">${errs.map(x=>`<li><s class="del">${esc(x.wrong)}</s> → <b class="ins">${esc(x.right)}</b> <button class="soft" data-seq="${seq([T(x.why),T('Viết đúng là','The right way is'),['en',x.right]])}" aria-label="Nghe thầy giảng">🔊</button><br>${esc(x.why)}</li>`).join('')}</ul>${src&&src.length<200&&en?`<p>So sánh: <span class="dl">${diffHTML(src,en)}</span></p>`:''}</div>`:'<div class="fb ok">✅ Câu tiếng Anh của con viết đúng rồi!</div>'):''}
+ ${from==='en'&&!PHOTO?(errs.length?`<div class="blk"><h3>Sửa lỗi sai</h3><ul class="errs">${errs.map(x=>`<li><s class="del">${esc(x.wrong)}</s> → <b class="ins">${esc(x.right)}</b> <button class="soft" data-seq="${seq([T(x.why),T('Viết đúng là','The right way is'),['en',x.right]])}" aria-label="Nghe thầy giảng">🔊</button><br>${esc(x.why)}${x.g?` <a href="#ngu-phap" data-g="${x.g}">📐 Xem cấu trúc</a>`:''}</li>`).join('')}</ul>${src&&src.length<200&&en?`<p>So sánh: <span class="dl">${diffHTML(src,en)}</span></p>`:''}</div>`:'<div class="fb ok">✅ Câu tiếng Anh của con viết đúng rồi!</div>'):''}
  ${en?`<div class="blk"><h3>Luyện đọc câu tiếng Anh</h3><p class="big3">${esc(en)}</p><div class="row"><button class="soft" data-say="${esc(en)}">🔊 Nghe</button><button class="soft" data-say="${esc(en)}" data-slow="1">🐢 Chậm</button><button data-readback="${esc(en)}">🎤 Con đọc theo</button></div><div class="fb"></div></div>`:''}
  ${words.length?`<div class="blk"><h3>Cách đọc từng từ</h3>${words.map(w=>wrow(w.en,w.ipa,w.vi,w.tip)).join('')}</div>`:''}`;
 }
-function updAI(){$('#aist').textContent=SAMPLE?'✨ AI của Claude đang bật: dịch chuẩn, sửa lỗi'+(IMG?', đọc được ảnh chụp.':'.'):'📘 Đang dùng từ điển có sẵn. Mở trang trên tài khoản Claude để bật dịch AI và đọc ảnh.'}
+function updAI(){$('#aist').textContent=SAMPLE?'✨ AI của Claude đang bật: dịch chuẩn, sửa lỗi'+(IMG?', đọc được ảnh chụp.':'.'):'📘 Dịch bằng Google Dịch, tra từ điển, sửa ngữ pháp bằng LanguageTool, đọc chữ trong ảnh ngay trên máy (cần mạng).'}
 updAI();
 $('#go').onclick=async()=>{
  const txt=$('#src').value.trim(),out=$('#out');
  if(!txt&&!PHOTO)return toast('Con gõ, nói hoặc chụp ảnh trước nhé');
- if(!SAMPLE||(PHOTO&&!IMG&&!txt)){out.innerHTML=offline(txt);return}
  out.innerHTML='<p class="mute">Thầy đang đọc và dịch…</p>';$('#go').disabled=true;
+ if(!SAMPLE||(PHOTO&&!IMG)){let t=txt;
+  try{if(PHOTO){out.innerHTML='<p class="mute">Thầy đang đọc chữ trong ảnh (lần đầu tải bộ đọc chữ hơi lâu)…</p>';t=await ocr(PHOTO);if(!t)throw 0;if(!isVi(t))t=t.replace(/\S*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]\S*\s*/gi,'');$('#src').value=t}
+   const r=await online(t);out.innerHTML=aiHTML(r,t);if(r.praise)say([T(r.praise)])}
+  catch(e){out.innerHTML='<p class="mute">Không kết nối được máy dịch, thầy dùng từ điển có sẵn của trang.</p>'+offline(t)}
+  finally{$('#go').disabled=false}return}
  try{const img=PHOTO&&IMG?await shrink(PHOTO):null;const r=await SAMPLE.json(PROMPT(txt,!!img),img?{images:[img]}:{});out.innerHTML=aiHTML(r||{},txt);if(r&&r.praise)say([T(r.praise)])}
  catch(e){if(e&&e.code==='not_granted'){SAMPLE=null;updAI()}out.innerHTML=(e&&e.code==='rate_limited'?'<div class="fb bad">Thầy đang bận, con đợi một lát rồi bấm lại nhé.</div>':'')+offline(txt)}
  finally{$('#go').disabled=false}
@@ -856,6 +947,7 @@ $('#tmic').onclick=()=>{const b=$('#tmic');if(!micOK())return toast('Máy này c
 // nút nghe và đọc theo ở mọi nơi
 document.addEventListener('click',e=>{
  const s=e.target.closest('[data-say]');if(s){speak(s.dataset.say,{lang:s.dataset.lang,slow:!!s.dataset.slow});return}
+ const g=e.target.closest('[data-g]');if(g)setTimeout(()=>{const c=$('#g-'+g.dataset.g);if(c){c.scrollIntoView({behavior:'smooth',block:'center'});c.classList.add('pop')}},120);
  const q=e.target.closest('[data-seq]');if(q){try{say(JSON.parse(q.dataset.seq))}catch(_){}return}
  const r=e.target.closest('[data-readback]');if(r)tryMic(r,r.closest('.blk').querySelector('.fb'),r.dataset.readback,'');
 });
@@ -932,7 +1024,7 @@ setInterval(()=>{const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+
 var PLAN_OK=true;
 
 // ---------- ĐIỀU HƯỚNG ----------
-const TABS=['thay','hoc','bai','phat-am','dich'];
+const TABS=['thay','hoc','bai','phat-am','dich','ngu-phap'];
 function show(t){for(const x of TABS)$('#t-'+x).hidden=x!==t;$$('.tabs a').forEach(a=>a.dataset.tab===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
 function route(){const h=decodeURIComponent(location.hash.slice(1));if(h.startsWith('bai-')){show('bai');openCode(h)}else show(TABS.includes(h)?h:'thay')}
 addEventListener('hashchange',()=>{route();if(innerWidth<=700)scrollTo(0,$('main').offsetTop-8)});
