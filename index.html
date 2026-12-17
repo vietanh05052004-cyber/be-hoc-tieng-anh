@@ -354,7 +354,7 @@ legend{font-weight:800;margin-bottom:6px}
 
 <section class="band" id="t-phat-am" hidden><div class="wrap">
  <h2>Bảng chữ cái và cách đọc</h2>
- <p class="mute">Bấm từng chữ để nghe: tên chữ, âm của chữ và một từ ví dụ.</p>
+ <p class="mute">Bấm từng chữ để nghe tên chữ và một từ ví dụ. Âm của chữ ghi ở dòng nhỏ.</p>
  <div class="abcg" id="abc"></div>
  <h2 style="margin-top:32px">Mẹo đọc đúng cho bé Việt</h2>
  <p class="mute">Đây là những chỗ các bạn nhỏ Việt Nam hay đọc sai. Bấm từ ví dụ để nghe rồi đọc theo.</p>
@@ -477,7 +477,7 @@ const vshort=v=>v.replace(/\s*\(.*?\)/g,'').split(',')[0].trim();
 for(const t of TOPICS)t.words=t.d.split(';').map(r=>{const[w,e,vi,ipa,s,sv]=r.split('|');const vs=t.id==='phrases'?vi:vshort(vi);const o={w,e,vi,vs,ipa,t:t.id,i:ALL.length,s:s||t.tpl.replace('{a}',art(w)).replace('{w}',w),sv:sv||t.tv.replace('{vi}',vs)};ALL.push(o);return o});
 const TBY=Object.fromEntries(TOPICS.map(t=>[t.id,t]));
 
-const ABC=[['A','/eɪ/','/æ/','apple','🍎','quả táo'],['B','/biː/','/b/','ball','⚽','quả bóng'],['C','/siː/','/k/','cat','🐱','con mèo'],['D','/diː/','/d/','dog','🐶','con chó'],['E','/iː/','/e/','egg','🥚','quả trứng'],['F','/ef/','/f/','fish','🐟','con cá'],['G','/dʒiː/','/ɡ/','guitar','🎸','đàn ghi-ta'],['H','/eɪtʃ/','/h/','horse','🐴','con ngựa'],['I','/aɪ/','/ɪ/','insect','🐛','côn trùng'],['J','/dʒeɪ/','/dʒ/','jacket','🧥','áo khoác'],['K','/keɪ/','/k/','kite','🪁','con diều'],['L','/el/','/l/','lion','🦁','con sư tử'],['M','/em/','/m/','monkey','🐒','con khỉ'],['N','/en/','/n/','nose','👃','cái mũi'],['O','/oʊ/','/ɑː/','octopus','🐙','con bạch tuộc'],['P','/piː/','/p/','pig','🐷','con lợn'],['Q','/kjuː/','/kw/','queen','👸','nữ hoàng'],['R','/ɑːr/','/r/','rabbit','🐰','con thỏ'],['S','/es/','/s/','sun','☀️','mặt trời'],['T','/tiː/','/t/','tiger','🐯','con hổ'],['U','/juː/','/ʌ/','umbrella','☂️','cái ô'],['V','/viː/','/v/','violin','🎻','đàn vi-ô-lông'],['W','/ˈdʌbəljuː/','/w/','watermelon','🍉','dưa hấu'],['X','/eks/','/ks/','box','📦','cái hộp'],['Y','/waɪ/','/j/','yo-yo','🪀','con quay yo-yo'],['Z','/ziː/','/z/','zebra','🦓','ngựa vằn']];
+const ABC=[['A','/eɪ/','/æ/','apple','🍎','quả táo'],['B','/biː/','/b/','ball','⚽','quả bóng'],['C','/siː/','/k/','cat','🐱','con mèo'],['D','/diː/','/d/','dog','🐶','con chó'],['E','/iː/','/e/','egg','🥚','quả trứng'],['F','/ef/','/f/','fish','🐟','con cá'],['G','/dʒiː/','/ɡ/','guitar','🎸','đàn ghi-ta'],['H','/eɪtʃ/','/h/','horse','🐴','con ngựa'],['I','/aɪ/','/ɪ/','insect','🐛','côn trùng'],['J','/dʒeɪ/','/dʒ/','jacket','🧥','áo khoác'],['K','/keɪ/','/k/','kite','🪁','con diều'],['L','/el/','/l/','lion','🦁','con sư tử'],['M','/em/','/m/','monkey','🐒','con khỉ'],['N','/en/','/n/','nose','👃','cái mũi'],['O','/oʊ/','/ɑː/','octopus','🐙','con bạch tuộc'],['P','/piː/','/p/','pig','🐷','con lợn'],['Q','/kjuː/','/kw/','queen','👸','nữ hoàng'],['R','/ɑːr/','/r/','rabbit','🐰','con thỏ'],['S','/es/','/s/','sun','☀️','mặt trời'],['T','/tiː/','/t/','tiger','🐯','con hổ'],['U','/juː/','/ʌ/','umbrella','☂️','cái ô'],['V','/viː/','/v/','violin','🎻','đàn vi-ô-lông'],['W','/ˈdʌbəljuː/','/w/','watermelon','🍉','dưa hấu'],['X','/eks/','/eks/','X-ray','🩻','chụp X-quang'],['Y','/waɪ/','/j/','yo-yo','🪀','con quay yo-yo'],['Z','/ziː/','/z/','zebra','🦓','ngựa vằn']];
 
 const TIPS=[
 {n:'Âm cuối',t:'Đọc rõ âm cuối, đừng nuốt mất. “cat” khác “ca”, “bus” khác “bút”.',ex:['cat','book','bed','bus','milk'],re:/[ptkbdɡfvszʃʒθðmnl]\/$/},
